@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workspace · Task management prototype</title>
+<style>
+:root{color-scheme:light;--paper:#f7f7f0;--ink:#202822;--muted:#5b655d;--line:#dfe5da;--forest:#18352b;--accent:#235b43;--white:#fffefa}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #67a680;outline-offset:2px}[hidden]{display:none!important}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}.rail{background:var(--forest);color:#e5f2e8;padding:23px 15px;display:flex;flex-direction:column;gap:24px}.brand{display:flex;align-items:center;gap:11px;padding:0 8px;font-weight:750;font-size:17px}.mark{display:grid;place-items:center;background:#c7e8a5;color:#153629;border-radius:10px;width:35px;height:35px;font-size:18px}.rail small{display:block;color:#b3c8b9;font-size:11px;font-weight:650;padding:0 9px 7px;text-transform:uppercase;letter-spacing:.09em}.rail button{width:100%;text-align:left;border:0;background:none;color:inherit;border-radius:8px;padding:8px 10px;margin:1px 0}.rail button:hover,.rail button[aria-current=page]{background:#315243;color:#fff}.rail .sub{padding-left:26px}.rail .tail{margin-top:auto}.rail button span{display:inline-block;width:23px;color:#b0d5b6}
+.top{min-height:61px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 32px;background:var(--white)}.top strong{font-weight:650}.preview{font-size:12px;color:var(--muted)}.content{max-width:1550px;margin:auto;padding:33px 32px}.hero{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:21px}.hero h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.13;letter-spacing:-.045em}.hero p{margin:7px 0 0;color:var(--muted)}.btn{padding:8px 13px;border:1px solid var(--line);background:var(--white);border-radius:8px;color:var(--ink);font-weight:650;white-space:nowrap}.btn:hover{border-color:var(--accent)}.primary{background:var(--accent);color:white;border-color:var(--accent)}.danger{color:#952e27}.menu{display:none}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 24px}.stat{border:1px solid #e1e7d7;background:#edf1e4;border-radius:11px;padding:13px 16px}.stat:nth-child(2){background:#f5eedc;border-color:#eee5ce}.stat:nth-child(3){background:#eaf1e9}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:23px}
+.tabs,.toolbar,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tabs{border-bottom:1px solid var(--line);margin-bottom:15px}.tabs button{border:0;border-bottom:2px solid transparent;background:none;padding:9px 12px;color:var(--muted);font-weight:650}.tabs button[aria-current=page]{border-bottom-color:var(--accent);color:var(--accent)}.toolbar{margin:0 0 16px}.toolbar input{flex:1;min-width:120px;max-width:340px}.toolbar label{color:var(--muted)}
+input,select,textarea{border:1px solid #cfd9cc;border-radius:8px;padding:8px 10px;background:white;color:var(--ink);min-width:0}textarea{resize:vertical;min-height:95px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.column{border:1px solid var(--line);background:#eff1e9;border-radius:12px;min-height:240px;padding:10px}.column h2{margin:2px 3px 11px;font-size:14px;display:flex;align-items:center;gap:7px}.dot{width:9px;height:9px;border-radius:100%;background:#8b799e;display:inline-block}.dot.amber{background:#a46e13}.dot.green{background:#328359}.count{color:var(--muted);font-size:12px;font-weight:500;margin-left:auto}.card{display:block;text-align:left;width:100%;padding:12px 13px;border:1px solid #dfe4da;border-radius:9px;background:var(--white);margin:0 0 8px;color:var(--ink)}button.card:hover{border-color:#7ba48d}.card strong{display:block;font-size:14px;overflow-wrap:anywhere}.card .id{font-size:11px;color:#58685d}.meta{margin-top:11px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.chip{display:inline-block;padding:2px 7px;border-radius:5px;background:#e9eee4;color:#355744;font-size:11px;overflow-wrap:anywhere}.chip.High{background:#f8ebd9;color:#81511d}.chip.Urgent{background:#f6e1dd;color:#942f24}.empty{color:var(--muted);padding:11px;font-size:13px}.rows{display:grid;gap:8px}.row{background:var(--white);border:1px solid var(--line);padding:13px;border-radius:9px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.row p{margin:3px 0;color:var(--muted)}.row button.link{border:0;background:none;font-weight:700;color:var(--accent);padding:0;text-align:left}.section{margin:20px 0}.section h2{font-size:17px;margin:0 0 9px}
+dialog{padding:0;border:1px solid var(--line);border-radius:14px;background:var(--white);color:var(--ink);width:min(680px,calc(100% - 24px));max-height:calc(100dvh - 28px)}dialog::backdrop{background:#14251bc0}.dialog-head{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:15px 20px;border-bottom:1px solid var(--line)}.dialog-head h2{margin:0;font-size:19px}.dialog-body{padding:18px 20px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:5px;min-width:0}.field span{text-transform:none;font-weight:650}.wide{grid-column:1/-1}.actions{margin-top:16px}.detail{white-space:pre-wrap;color:var(--muted);overflow-wrap:anywhere}.notice{margin:0 0 14px;color:var(--muted)}.toast{position:fixed;bottom:16px;right:16px;background:var(--forest);color:white;padding:9px 13px;border-radius:8px;max-width:90vw}.check{width:18px;height:18px}.route{overflow-wrap:anywhere;background:#edf1e7;padding:8px;border-radius:6px;font-size:12px}.sr{position:absolute;left:-9999px}
+@media(max-width:950px){.shell{grid-template-columns:192px minmax(0,1fr)}.content,.top{padding-left:18px;padding-right:18px}.board{gap:8px}.column{padding:7px}}
+@media(max-width:690px){.shell{display:block}.rail{display:none}.rail.open{display:flex}.menu{display:inline-block}.content{padding-top:21px}.top{min-height:54px}.top strong{font-size:12px}.board{grid-template-columns:1fr}.column{min-height:0}.stats{gap:6px}.stat{padding:8px}.stat strong{font-size:19px}.hero h1{font-size:28px}.hero .btn{white-space:normal}.fields{grid-template-columns:1fr}.tabs button{padding:7px}.content,.top{padding-left:12px;padding-right:12px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside id="rail" class="rail" aria-label="Navigation"></aside>
+<main><header class="top"><button class="btn menu" id="menu" aria-expanded="false" aria-controls="rail">Menu</button><strong id="crumb"></strong><span class="preview">Design prototype</span></header><div class="content" id="main"></div></main>
+</div>
+<dialog id="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="btn" data-close aria-label="Close dialog">Close</button></div><div class="dialog-body" id="dialog-body"></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>
+const contract = {"Workspace":[{"fields":{},"required":[],"summary":"List workspaces the authenticated user belongs to","method":"get","path":"/workspaces/"},{"fields":{"name":{"type":"string","minLength":1,"maxLength":100},"slug":{"type":"string","minLength":2,"maxLength":50,"pattern":"^[a-z0-9-]+$"}},"required":["name","slug"],"summary":"Create a new workspace","method":"post","path":"/workspaces/"},{"fields":{},"required":[],"summary":"Get workspace details","method":"get","path":"/workspaces/{workspaceSlug}"},{"fields":{"name":{"type":"string","minLength":1,"maxLength":100},"slug":{"type":"string","minLength":2,"maxLength":50,"pattern":"^[a-z0-9-]+$"}},"required":[],"summary":"Update workspace (admin+)","method":"patch","path":"/workspaces/{workspaceSlug}"},{"fields":{},"required":[],"summary":"Delete workspace (owner only)","method":"delete","path":"/workspaces/{workspaceSlug}"}],"Workspace members":[{"fields":{},"required":[],"summary":"List workspace members","method":"get","path":"/workspaces/{workspaceSlug}/members"},{"fields":{"user_id":{"type":"string","format":"uuid"},"role":{"type":"string","enum":["admin","member","guest"]}},"required":["user_id"],"summary":"Add an existing user to the workspace (admin+)","method":"post","path":"/workspaces/{workspaceSlug}/members"},{"fields":{"role":{"type":"string","enum":["admin","member","guest"]}},"required":["role"],"summary":"Change a member role (admin+)","method":"patch","path":"/workspaces/{workspaceSlug}/members/{userId}"},{"fields":{},"required":[],"summary":"Remove a member from the workspace (admin+)","method":"delete","path":"/workspaces/{workspaceSlug}/members/{userId}"},{"fields":{"email":{"type":"string","format":"email"},"role":{"type":"string","enum":["admin","member","guest"]}},"required":["email"],"summary":"Invite a user to the workspace by email (admin+)","method":"post","path":"/workspaces/{workspaceSlug}/members/invite"},{"fields":{},"required":[],"summary":"Leave the workspace (any member except the owner)","method":"post","path":"/workspaces/{workspaceSlug}/leave"},{"fields":{"user_id":{"type":"string","format":"uuid"}},"required":["user_id"],"summary":"Transfer workspace ownership to another member (owner only)","method":"post","path":"/workspaces/{workspaceSlug}/transfer-ownership"}],"Projects":[{"fields":{},"required":[],"summary":"List projects in the workspace","method":"get","path":"/workspaces/{workspaceSlug}/projects/"},{"fields":{"name":{"type":"string","minLength":1,"maxLength":100},"identifier":{"type":"string","minLength":1,"maxLength":10,"pattern":"^[A-Z0-9]+$"},"description":{"type":"string","maxLength":500},"lead_id":{"type":"string","format":"uuid","nullable":true}},"required":["name","identifier"],"summary":"Create a new project (admin+)","method":"post","path":"/workspaces/{workspaceSlug}/projects/"},{"fields":{},"required":[],"summary":"Get project details","method":"get","path":"/workspaces/{workspaceSlug}/projects/{projectId}"},{"fields":{"name":{"type":"string","minLength":1,"maxLength":100},"description":{"type":"string","nullable":true},"lead_id":{"type":"string","format":"uuid","nullable":true},"is_archived":{"type":"boolean"}},"required":[],"summary":"Update project (admin+)","method":"patch","path":"/workspaces/{workspaceSlug}/projects/{projectId}"},{"fields":{},"required":[],"summary":"Delete project (admin+)","method":"delete","path":"/workspaces/{workspaceSlug}/projects/{projectId}"}],"Project members":[{"fields":{},"required":[],"summary":"List project members","method":"get","path":"/workspaces/{workspaceSlug}/projects/{projectId}/members"},{"fields":{"user_id":{"type":"string","format":"uuid"},"role":{"type":"string","enum":["admin","member","viewer"]}},"required":["user_id"],"summary":"Add a workspace member to the project (admin+)","method":"post","path":"/workspaces/{workspaceSlug}/projects/{projectId}/members"},{"fields":{},"required":[],"summary":"Remove a member from the project (admin+)","method":"delete","path":"/workspaces/{workspaceSlug}/projects/{projectId}/members/{userId}"}],"States":[{"fields":{},"required":[],"summary":"List states for a project","method":"get","path":"/workspaces/{workspaceSlug}/projects/{projectId}/states/"},{"fields":{"name":{"type":"string","minLength":1,"maxLength":50},"color":{"type":"string","pattern":"^#[0-9A-Fa-f]{6}$"},"group":{"type":"string","enum":["backlog","unstarted","started","completed","cancelled"]},"order":{"type":"integer","minimum":0},"is_default":{"type":"boolean"}},"required":["name","color","group"],"summary":"Create a custom state (admin+)","method":"post","path":"/workspaces/{workspaceSlug}/projects/{projectId}/states/"},{"fields":{"name":{"type":"string","minLength":1,"maxLength":50},"color":{"type":"string","pattern":"^#[0-9A-Fa-f]{6}$"},"group":{"type":"string","enum":["backlog","unstarted","started","completed","cancelled"]},"order":{"type":"integer","minimum":0},"is_default":{"type":"boolean"}},"required":[],"summary":"Update a state (admin+)","method":"patch","path":"/workspaces/{workspaceSlug}/projects/{projectId}/states/{stateId}"},{"fields":{"transfer_to_state_id":{"type":"string","format":"uuid"}},"required":[],"summary":"Delete a state; issues are reassigned to the specified or default state (admin+)","method":"delete","path":"/workspaces/{workspaceSlug}/projects/{projectId}/states/{stateId}"}],"Labels":[{"fields":{},"required":[],"summary":"List labels in a project","method":"get","path":"/workspaces/{workspaceSlug}/projects/{projectId}/labels/"},{"fields":{"name":{"type":"string","minLength":1,"maxLength":50},"color":{"type":"string","pattern":"^#[0-9A-Fa-f]{6}$"}},"required":["name","color"],"summary":"Create a label (admin+)","method":"post","path":"/workspaces/{workspaceSlug}/projects/{projectId}/labels/"},{"fields":{"name":{"type":"string","minLength":1,"maxLength":50},"color":{"type":"string","pattern":"^#[0-9A-Fa-f]{6}$"}},"required":[],"summary":"Update a label (admin+)","method":"patch","path":"/workspaces/{workspaceSlug}/projects/{projectId}/labels/{labelId}"},{"fields":{},"required":[],"summary":"Delete a label (admin+)","method":"delete","path":"/workspaces/{workspaceSlug}/projects/{projectId}/labels/{labelId}"}],"Work items":[{"fields":{},"required":[],"summary":"List issues in a project with optional filtering and cursor pagination","method":"get","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/"},{"fields":{"title":{"type":"string","minLength":1,"maxLength":500},"description":{"type":"string"},"state_id":{"type":"string","format":"uuid"},"priority":{"type":"string","enum":["none","low","medium","high","urgent"]},"parent_id":{"type":"string","format":"uuid","nullable":true},"assignee_ids":{"type":"array","items":{"type":"string","format":"uuid"}},"label_ids":{"type":"array","items":{"type":"string","format":"uuid"}},"start_date":{"type":"string","nullable":true},"due_date":{"type":"string","nullable":true},"estimate_points":{"type":"number","nullable":true}},"required":["title","state_id"],"summary":"Create an issue","method":"post","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/"},{"fields":{},"required":[],"summary":"Get issue details","method":"get","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/{issueId}"},{"fields":{"title":{"type":"string","minLength":1,"maxLength":500},"description":{"type":"string","nullable":true},"state_id":{"type":"string","format":"uuid"},"priority":{"type":"string","enum":["none","low","medium","high","urgent"]},"parent_id":{"type":"string","format":"uuid","nullable":true},"start_date":{"type":"string","nullable":true},"due_date":{"type":"string","nullable":true},"estimate_points":{"type":"number","nullable":true},"sort_order":{"type":"number"}},"required":[],"summary":"Update an issue","method":"patch","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/{issueId}"},{"fields":{},"required":[],"summary":"Soft-delete an issue","method":"delete","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/{issueId}"},{"fields":{"user_id":{"type":"string","format":"uuid"}},"required":["user_id"],"summary":"Add an assignee to an issue","method":"post","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/{issueId}/assignees"},{"fields":{},"required":[],"summary":"Remove an assignee from an issue","method":"delete","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/{issueId}/assignees/{userId}"},{"fields":{"label_id":{"type":"string","format":"uuid"}},"required":["label_id"],"summary":"Attach a label to an issue","method":"post","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/{issueId}/labels"},{"fields":{},"required":[],"summary":"Detach a label from an issue","method":"delete","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/{issueId}/labels/{labelId}"},{"fields":{},"required":[],"summary":null,"method":"delete","path":"/workspaces/{workspaceSlug}/projects/{projectId}/cycles/{cycleId}/issues/{issueId}"},{"fields":{},"required":[],"summary":null,"method":"delete","path":"/workspaces/{workspaceSlug}/projects/{projectId}/modules/{moduleId}/issues/{issueId}"}],"Comments":[{"fields":{},"required":[],"summary":"List comments on an issue","method":"get","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/{issueId}/comments/"},{"fields":{"body":{"type":"string","minLength":1,"maxLength":50000},"parent_comment_id":{"type":"string","format":"uuid","nullable":true}},"required":["body"],"summary":"Add a comment to an issue","method":"post","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/{issueId}/comments/"},{"fields":{"body":{"type":"string","minLength":1,"maxLength":50000}},"required":["body"],"summary":"Edit a comment (author or admin)","method":"patch","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/{issueId}/comments/{commentId}"},{"fields":{},"required":[],"summary":"Soft-delete a comment (author or admin)","method":"delete","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/{issueId}/comments/{commentId}"}],"Relations":[{"fields":{},"required":[],"summary":"List all relations for an issue","method":"get","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/{issueId}/relations/"},{"fields":{"related_issue_id":{"type":"string","format":"uuid"},"relation_type":{"type":"string","enum":["blocks","blocked_by","relates_to","duplicates"]}},"required":["related_issue_id","relation_type"],"summary":"Create a relation between two issues","method":"post","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/{issueId}/relations/"},{"fields":{},"required":[],"summary":"Delete a relation (removes mirror relation too)","method":"delete","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/{issueId}/relations/{linkId}"}],"Activity":[{"fields":{},"required":[],"summary":"List the activity history for an issue (newest first)","method":"get","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/{issueId}/activity/"}],"Attachments":[{"fields":{},"required":[],"summary":"List attachments on an issue (each with a presigned download URL)","method":"get","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/{issueId}/attachments/"},{"fields":{"file_name":{"type":"string","minLength":1,"maxLength":255},"file_size":{"type":"integer","minimum":1},"mime_type":{"type":"string","minLength":1,"maxLength":255}},"required":["file_name","file_size","mime_type"],"summary":"Register an attachment and get a presigned upload URL","method":"post","path":"/workspaces/{workspaceSlug}/projects/{projectId}/issues/{issueId}/attachments/"},{"fields":{},"required":[],"summary":"Delete an attachment (uploader or workspace admin/owner)","method":"delete","path":"/workspaces/{workspaceSlug}/projects/{projectId}/attachments/{attachmentId}"}],"Cycles":[{"fields":{},"required":[],"summary":null,"method":"get","path":"/workspaces/{workspaceSlug}/projects/{projectId}/cycles/"},{"fields":{"name":{"type":"string"},"description":{"type":"string","nullable":true},"start_date":{"type":"string","nullable":true},"end_date":{"type":"string","nullable":true}},"required":["name"],"summary":null,"method":"post","path":"/workspaces/{workspaceSlug}/projects/{projectId}/cycles/"},{"fields":{},"required":[],"summary":null,"method":"get","path":"/workspaces/{workspaceSlug}/projects/{projectId}/cycles/{cycleId}"},{"fields":{"name":{"type":"string"},"description":{"type":"string","nullable":true},"start_date":{"type":"string","nullable":true},"end_date":{"type":"string","nullable":true}},"required":[],"summary":null,"method":"patch","path":"/workspaces/{workspaceSlug}/projects/{projectId}/cycles/{cycleId}"},{"fields":{},"required":[],"summary":null,"method":"delete","path":"/workspaces/{workspaceSlug}/projects/{projectId}/cycles/{cycleId}"},{"fields":{"issue_ids":{"type":"array","items":{"type":"string"},"minItems":1}},"required":["issue_ids"],"summary":null,"method":"post","path":"/workspaces/{workspaceSlug}/projects/{projectId}/cycles/{cycleId}/issues"},{"fields":{},"required":[],"summary":null,"method":"delete","path":"/workspaces/{workspaceSlug}/projects/{projectId}/cycles/{cycleId}/issues/{issueId}"}],"Modules":[{"fields":{},"required":[],"summary":null,"method":"get","path":"/workspaces/{workspaceSlug}/projects/{projectId}/modules/"},{"fields":{"name":{"type":"string"},"description":{"type":"string","nullable":true},"status":{"type":"string","enum":["backlog","in_progress","paused","completed","cancelled"]},"lead_id":{"type":"string","nullable":true},"start_date":{"type":"string","nullable":true},"target_date":{"type":"string","nullable":true}},"required":["name"],"summary":null,"method":"post","path":"/workspaces/{workspaceSlug}/projects/{projectId}/modules/"},{"fields":{},"required":[],"summary":null,"method":"get","path":"/workspaces/{workspaceSlug}/projects/{projectId}/modules/{moduleId}"},{"fields":{"name":{"type":"string"},"description":{"type":"string","nullable":true},"status":{"type":"string","enum":["backlog","in_progress","paused","completed","cancelled"]},"lead_id":{"type":"string","nullable":true},"start_date":{"type":"string","nullable":true},"target_date":{"type":"string","nullable":true}},"required":[],"summary":null,"method":"patch","path":"/workspaces/{workspaceSlug}/projects/{projectId}/modules/{moduleId}"},{"fields":{},"required":[],"summary":null,"method":"delete","path":"/workspaces/{workspaceSlug}/projects/{projectId}/modules/{moduleId}"},{"fields":{"issue_ids":{"type":"array","items":{"type":"string"},"minItems":1}},"required":["issue_ids"],"summary":null,"method":"post","path":"/workspaces/{workspaceSlug}/projects/{projectId}/modules/{moduleId}/issues"},{"fields":{},"required":[],"summary":null,"method":"delete","path":"/workspaces/{workspaceSlug}/projects/{projectId}/modules/{moduleId}/issues/{issueId}"}],"Notifications":[{"fields":{},"required":[],"summary":"List the current user's notifications in a workspace (newest first)","method":"get","path":"/workspaces/{workspaceSlug}/notifications/"},{"fields":{},"required":[],"summary":"Mark all of the current user notifications in this workspace as read","method":"post","path":"/workspaces/{workspaceSlug}/notifications/read-all"},{"fields":{},"required":[],"summary":"Mark a single notification as read","method":"post","path":"/workspaces/{workspaceSlug}/notifications/{notificationId}/read"}],"Account":[{"fields":{"email":{"type":"string","format":"email"},"password":{"type":"string","minLength":8},"display_name":{"type":"string","minLength":1,"maxLength":100},"invite_token":{"type":"string"}},"required":["email","password","display_name"],"summary":"Register a new user (optionally with an invite_token to auto-join a workspace)","method":"post","path":"/auth/register"},{"fields":{"email":{"type":"string","format":"email"},"password":{"type":"string","minLength":1}},"required":["email","password"],"summary":"Login with email and password","method":"post","path":"/auth/login"},{"fields":{"refresh_token":{"type":"string"}},"required":["refresh_token"],"summary":"Rotate the refresh token and issue a new access token","method":"post","path":"/auth/refresh"},{"fields":{"refresh_token":{"type":"string"}},"required":["refresh_token"],"summary":"Revoke the current refresh token","method":"post","path":"/auth/logout"},{"fields":{},"required":[],"summary":"Get the current authenticated user","method":"get","path":"/auth/me"},{"fields":{"display_name":{"type":"string","minLength":1,"maxLength":100},"avatar_url":{"type":"string","nullable":true}},"required":[],"summary":"Update the current authenticated user","method":"patch","path":"/auth/me"},{"fields":{"current_password":{"type":"string","minLength":1},"new_password":{"type":"string","minLength":8}},"required":["current_password","new_password"],"summary":"Change the current password (revokes all refresh tokens)","method":"post","path":"/auth/change-password"}],"Invitations":[{"fields":{},"required":[],"summary":"Get invite metadata by token (public)","method":"get","path":"/invites/{token}"},{"fields":{},"required":[],"summary":"Accept a workspace invite (requires authentication)","method":"post","path":"/invites/{token}/accept"}]};
+const states = [{name:'Todo',color:'violet'}, {name:'In progress',color:'amber'}, {name:'Done',color:'green'}];
+const data = {
+ 'Workspace':[{name:'Studio Workspace',slug:'studio'}],
+ 'Projects':[{id:'website',name:'Website',identifier:'WEB',description:'Public website and customer onboarding'}],
+ 'Work items':[
+  {id:'1',project:'website',title:'Build the product navigation',description:'Add the desktop and mobile navigation. Verify the active state and keyboard navigation.',state_id:'Todo',priority:'High',label_ids:'Frontend'},
+  {id:'2',project:'website',title:'Document onboarding steps',description:'Write the setup steps and check each step with a new account.',state_id:'Todo',priority:'Medium',label_ids:'Documentation'},
+  {id:'3',project:'website',title:'Validate the contact form',description:'Match the required fields and error messages to the API response.',state_id:'Todo',priority:'Medium',label_ids:'Frontend'},
+  {id:'4',project:'website',title:'Connect sign-in to the API',description:'Handle invalid credentials and preserve the expected redirect.',state_id:'In progress',priority:'Urgent',label_ids:'Backend'},
+  {id:'5',project:'website',title:'Fix mobile page overflow',description:'Check the pricing cards at narrow widths.',state_id:'In progress',priority:'High',label_ids:'Frontend'},
+  {id:'6',project:'website',title:'Set up the project repository',description:'Confirm the development and build commands.',state_id:'Done',priority:'Low',label_ids:'Setup'}
+ ],
+ 'Cycles':[{id:'cycle-1',project:'website',name:'Release preparation',description:'Website and onboarding checks',start_date:'2026-11-23',end_date:'2026-11-29'}],
+ 'Modules':[{id:'module-1',project:'website',name:'Onboarding',description:'Account setup and first sign-in',status:'in_progress'}],
+ 'Workspace members':[{id:'member-1',name:'Alex Morgan',role:'Owner'}],
+ 'Project members':[{id:'member-1',project:'website',name:'Alex Morgan',role:'Lead'}],
+ 'States':states.map((state,i)=>({id:String(i),project:'website',name:state.name,color:['#8b799e','#a46e13','#328359'][i]})),
+ 'Labels':['Frontend','Backend','Documentation','Setup'].map((name,i)=>({id:String(i),project:'website',name,color:'#328359'})),
+ 'Notifications':[{id:'notification-1',title:'You were assigned WEB-4',description:'Connect sign-in to the API',unread:true}],
+ 'Comments':[{id:'comment-1',issue:'4',body:'Please include the invalid credentials state.'}],
+ 'Activity':[{id:'activity-1',issue:'4',title:'Status changed to In progress'}],
+ 'Account':[{display_name:'Alex Morgan',email:'alex@example.com'}]
+};
+const projectPages = ['Work items','Cycles','Modules','Project settings'];
+const projectSettings = ['Projects','Project members','States','Labels'];
+const issueTabs = ['Comments','Relations','Activity','Attachments'];
+const entities = {Workspace:'workspace',Projects:'project',States:'state',Labels:'label',Cycles:'cycle',Modules:'module','Work items':'work item','Workspace members':'member','Project members':'member',Comments:'comment',Relations:'relation',Attachments:'attachment'};
+const newFragments = {'Workspace members':'/members/invite',Account:'/auth/login'};
+const main = document.querySelector('#main');
+const dialog = document.querySelector('#dialog');
+const body = document.querySelector('#dialog-body');
+const rail = document.querySelector('#rail');
+let selectedProject = 'website', page = 'Work items', view = 'Board', search = '', priority = '', issue = null;
+let nextId = 7, toastTimer;
+function html(value='') {
+ return String(value ?? '').replace(/[&<>"']/g, character=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
+}
+function title(field) {return field.replace(/_/g,' ').replace(/^./,letter=>letter.toUpperCase());}
+function project() {return data.Projects.find(record=>record.id===selectedProject);}
+function items(group) {
+ return (data[group] ?? []).filter(record=>(!record.project || record.project===selectedProject) && (!record.issue || record.issue===issue?.id));
+}
+function name(record) {return record.title || record.name || record.body || record.file_name || record.display_name || record.email || record.user_id || record.related_issue_id || 'Attachment';}
+function go(target) {
+ search=''; priority=''; page=target;
+ location.hash=encodeURIComponent(target);
+ rail.classList.remove('open');document.querySelector('#menu').setAttribute('aria-expanded','false');
+ render();
+}
+function nav(group, icon='', sub=false) {
+ return `<button class="${sub?'sub':''}" data-page="${html(group)}" ${page===group?'aria-current="page"':''}><span aria-hidden="true">${icon}</span>${html(group)}</button>`;
+}
+function action(label,attrs='',kind='') {return `<button type="button" class="btn ${kind}" ${attrs}>${html(label)}</button>`;}
+function render() {
+ const active=project();
+ rail.innerHTML=`<div class="brand"><span class="mark" aria-hidden="true">◈</span>${html(data.Workspace[0]?.name ?? 'Workspace')}</div>
+ <div><small>Workspace</small>${nav('Projects','▦')}${nav('Notifications','◌')}${nav('Workspace members','♙')}${nav('Workspace settings','⚙')}</div>
+ ${active?`<div><small>${html(active.name)}</small>${nav('Work items','▤',true)}${nav('Cycles','◷',true)}${nav('Modules','◇',true)}${nav('Project settings','⚙',true)}</div>`:''}
+ <div class="tail"><small>Account</small>${nav('Account','◉')}${nav('Invitations','✉')}</div>`;
+ document.querySelector('#crumb').textContent=[data.Workspace[0]?.name,projectPages.includes(page)?active?.name:null,page].filter(Boolean).join(' / ');
+ const tabs=projectPages.includes(page)&&active?`<nav class="tabs" aria-label="Project navigation">${projectPages.map(group=>`<button data-page="${group}" ${group===page?'aria-current="page"':''}>${group}</button>`).join('')}</nav>`:'';
+ const create=({Projects:'New project','Work items':'New work item',Cycles:'New cycle',Modules:'New module','Workspace members':'Invite member'})[page];
+ main.innerHTML=`<div class="hero"><div><h1>${html(page==='Work items'&&active?active.name:page)}</h1>${page==='Work items'&&active?.description?`<p>${html(active.description)}</p>`:''}</div>${create&&(page==='Projects'||page==='Workspace members'||active)?action(create,`data-create="${page}"`,'primary'):''}</div>`;
+ if(page==='Work items'&&active){
+  const issues=items(page);
+  main.innerHTML+=`<div class="stats">${states.map(state=>`<div class="stat"><span>${state.name}</span><strong>${issues.filter(record=>record.state_id===state.name).length}</strong></div>`).join('')}</div>${tabs}
+  <div class="toolbar"><label class="sr" for="search">Search work items</label><input id="search" type="search" placeholder="Search work items" value="${html(search)}"><label for="priority">Priority</label><select id="priority"><option value="">All priorities</option>${['Urgent','High','Medium','Low','None'].map(option=>`<option ${priority===option?'selected':''}>${option}</option>`).join('')}</select>${action(view==='Board'?'List view':'Board view','data-switch')}</div><div id="result"></div>`;
+  renderIssues();
+ }else if(projectPages.includes(page)&&!active){
+  main.innerHTML+=`<p class="notice">Create a project to open this section.</p>${action('New project','data-create="Projects"','primary')}`;
+ }else{
+  main.innerHTML+=tabs+({
+   'Project settings':projectSettings.map(group=>section(group,group==='Projects'?[active]:items(group))).join(''),
+   'Workspace settings':section('Workspace',data.Workspace),
+   'Account':account(),
+   'Invitations':`<div class="actions">${action('Look up invitation','data-op="Invitations|0"')}${action('Accept invitation','data-op="Invitations|1"','primary')}</div>`,
+   'Notifications':`<div class="actions">${action('Mark all as read','data-read-all')}</div>${section(page,items(page))}`
+  }[page]??section(page,items(page),false));
+ }
+}
+function renderIssues(){
+ const filtered=items('Work items').filter(record=>`${name(record)} ${project().identifier}-${record.id}`.toLowerCase().includes(search.toLowerCase())&&(!priority||title((record.priority||'none').toLowerCase())===priority));
+ const card=record=>`<button class="card" data-issue="${record.id}"><span class="id">${html(project().identifier)}-${record.id}</span><strong>${html(record.title)}</strong><span class="meta">${record.priority?`<span class="chip ${html(record.priority)}">${html(record.priority)}</span>`:''}${record.label_ids?`<span class="chip">${html(record.label_ids)}</span>`:''}${view==='List'?`<span class="chip">${html(record.state_id)}</span>`:''}</span></button>`;
+ const empty='<div class="empty">No work items</div>';
+ const columns=[...states,...items('States').filter(record=>!states.some(state=>state.name===record.name)).map(record=>({name:record.name,color:'violet'}))];
+ document.querySelector('#result').innerHTML=view==='List'?`<div class="rows">${filtered.map(card).join('')||empty}</div>`:`<div class="board">${columns.map(state=>{const rows=filtered.filter(record=>record.state_id===state.name);return `<section class="column"><h2><span class="dot ${state.color}"></span>${html(state.name)} <span class="count">${rows.length}</span></h2>${rows.map(card).join('')||empty}</section>`;}).join('')}</div>`;
+}
+function section(group,rows,heading=true){
+ const label=entities[group];
+ const canCreate=['States','Labels','Project members','Comments','Relations','Attachments'].includes(group);
+ const row=record=>{
+  const index=record.id??'0';
+  const open=group==='Projects'? `data-project="${html(index)}"` : `data-record="${group}|${html(index)}"`;
+  const detail=[record.role,record.description,record.start_date,record.end_date??record.target_date,record.slug,record.status].filter(Boolean).map(html).join(' · ');
+  return `<div class="row"><div><button class="link" ${open}>${html(name(record))}</button>${detail?`<p>${detail}</p>`:''}</div><div class="actions" style="margin:0">${group==='Notifications'&&record.unread?action('Mark as read',`data-read="${html(index)}"`):''}${group==='Projects'?action('Details',`data-record="Projects|${html(index)}"`):''}</div></div>`;
+ };
+ return `<section class="section">${heading?`<h2>${html(group)}</h2>`:''}${canCreate?action(group==='Comments'?'Add comment':`Add ${label}`,`data-create="${group}"`,'primary'):''}<div class="rows section">${rows.map(row).join('')||'<div class="empty">Nothing here yet</div>'}</div></section>`;
+}
+function account(){
+ return `<div class="row"><div><strong>${html(data.Account[0].display_name)}</strong><p>${html(data.Account[0].email)}</p></div>${action('Edit profile','data-op="Account|4|0"')}</div><div class="actions">${[[1,'Sign in'],[0,'Register'],[5,'Change password'],[3,'Sign out']].map(([index,label])=>action(label,`data-op="Account|${index}"`)).join('')}</div>`;
+}
+function open(titleText,content){
+ document.querySelector('#dialog-title').textContent=titleText;body.innerHTML=content;
+ if(!dialog.open) dialog.showModal();
+}
+function notify(text){
+ const toast=document.querySelector('#toast');toast.textContent=text;toast.hidden=false;
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,2500);
+}
+function formValue(key,value,schema,required,group){
+ const label=title(key);const attr=`name="${key}" ${required?'required':''}`;
+ const variant=[schema,...(schema.anyOf??[])].find(item=>item.enum || (item.type&&item.type!=='null'))??schema;
+ const options=key==='state_id'||key==='transfer_to_state_id'?items('States').map(state=>state.name):key==='related_issue_id'||key==='parent_id'||key==='issue_ids'?items('Work items').filter(record=>record.id!==issue?.id).map(record=>[record.id,record.title]):key==='label_id'||key==='label_ids'?items('Labels').map(record=>name(record)):key==='user_id'||key==='lead_id'||key==='assignee_ids'?data['Workspace members'].map(record=>[record.id,name(record)]):variant.enum;
+ const multiple=variant.type==='array';
+ const text=Array.isArray(value)?value.join(', '):value??'';
+ let control;
+ if(options) control=`<select ${attr} ${multiple?'multiple':''}>${multiple?'':'<option value="">Select</option>'}${options.map(option=>{const [id,display]=Array.isArray(option)?option:[option,title(option)];return `<option value="${html(id)}" ${(Array.isArray(value)?value:String(text).split(',').map(part=>part.trim())).some(part=>String(part).toLowerCase()===String(id).toLowerCase())?'selected':''}>${html(display)}</option>`;}).join('')}</select>`;
+ else if(['description','body'].includes(key)) control=`<textarea ${attr}>${html(text)}</textarea>`;
+ else if(variant.type==='boolean') control=`<input class="check" type="checkbox" ${attr} ${value?'checked':''}>`;
+ else {
+  const type=key.includes('password')?'password':key==='email'?'email':key.endsWith('_date')?'date':variant.type==='integer'||variant.type==='number'?'number':key==='color'?'color':'text';
+  control=`<input type="${type}" ${attr} ${key==='color'?'value="'+html(value||'#328359')+'"':'value="'+html(text)+'"'}>`;
+ }
+ return `<label class="field ${['description','body'].includes(key)?'wide':''}"><span>${label}</span>${control}</label>`;
+}
+function labelFor(operation,group){
+ const path=operation.path;
+ if(path.endsWith('/members/invite')) return 'Invite member';
+ if(path.endsWith('/leave')) return 'Leave workspace';
+ if(path.endsWith('/transfer-ownership')) return 'Transfer ownership';
+ if(path.endsWith('/assignees')) return 'Add assignee';
+ if(path.endsWith('/assignees/{userId}')) return 'Remove assignee';
+ if(path.endsWith('/issues/{issueId}/labels')) return 'Add label';
+ if(path.endsWith('/issues/{issueId}/labels/{labelId}')) return 'Remove label';
+ if(['Cycles','Modules'].includes(group)&&path.includes('/issues')) return operation.method==='post'?'Add work items':'Remove work item';
+ if(group==='Account')return {'/auth/login':'Sign in','/auth/register':'Register','/auth/logout':'Sign out','/auth/change-password':'Change password','/auth/me':'Edit profile'}[path]||'Account';
+ if(group==='Invitations')return operation.method==='get'?'Look up invitation':'Accept invitation';
+ return ({post:'Create',patch:'Edit',delete:'Delete',get:'View'})[operation.method]+' '+(entities[group]||group.toLowerCase());
+}
+function operation(group,index,id){
+ const spec=contract[group][index];
+ if(!spec) return;
+ const record=(data[group]??[]).find(row=>String(row.id??'0')===id);
+ const label=labelFor(spec,group);
+ const fields={...spec.fields};
+ if(group==='Invitations') fields.token={type:'string'};
+ if(spec.method==='delete'&&spec.path.endsWith('/issues/{issueId}')&&['Cycles','Modules'].includes(group))fields.related_issue_id={type:'string'};
+ if(spec.method==='delete'&&spec.path.endsWith('/assignees/{userId}'))fields.user_id={type:'string'};
+ if(spec.method==='delete'&&spec.path.endsWith('/issues/{issueId}/labels/{labelId}'))fields.label_id={type:'string'};
+ delete fields.refresh_token;
+ const controls=Object.entries(fields).map(([key,schema])=>formValue(key,spec.method==='patch'?record?.[key]:null,schema,spec.required.includes(key)||key==='token',group)).join('');
+ open(label,`<p class="notice">${spec.method==='delete'?'Confirm this change in the prototype.':'Changes here apply to the preview.'}</p><form id="operation" data-group="${group}" data-index="${index}" data-id="${html(id)}"><div class="fields">${controls}</div><div class="actions"><button class="btn ${spec.method==='delete'?'danger':'primary'}" type="submit">${html(label)}</button>${action('Cancel','data-close')}</div></form><details class="section"><summary>API route</summary><p class="route">${html(spec.method.toUpperCase())} ${html(spec.path)}</p></details>`);
+}
+function detail(group,id,tab=issueTabs[0]){
+ const record=(data[group]??[]).find(row=>String(row.id??'0')===id);
+ if(!record)return;
+ if(group==='Work items')issue=record;
+ const operations=contract[group].map((op,index)=>({op,index})).filter(({op})=>
+  op.method==='patch'||op.method==='delete'||(op.method==='post'&&(/\/(issues|assignees|leave|transfer-ownership)$/.test(op.path)||op.path.endsWith('/issues/{issueId}/labels'))&&op.path.includes('/{')&&(group!=='Work items'||op.path.includes('/{issueId}/'))));
+ const actions=operations.map(({op,index})=>action(labelFor(op,group),`data-op="${group}|${index}|${id}"`,op.method==='delete'?'danger':'')).join('');
+ const issueContent=group==='Work items'?`<p class="meta"><span class="chip">${html(record.state_id)}</span><span class="chip">${html(record.priority)}</span>${record.label_ids?`<span class="chip">${html(record.label_ids)}</span>`:''}</p>
+ <nav class="tabs" aria-label="Work item details">${issueTabs.map(sectionName=>`<button data-issue-tab="${sectionName}" ${tab===sectionName?'aria-current="page"':''}>${sectionName}</button>`).join('')}</nav>${section(tab,items(tab),false)}`:'';
+ const linked=['Cycles','Modules'].includes(group)?`<section class="section"><h2>Work items</h2>${items('Work items').filter(row=>record.issue_ids?.includes(row.id)).map(row=>`<button class="card" data-issue="${row.id}"><strong>${html(row.title)}</strong></button>`).join('')||'<p class="empty">No linked work items</p>'}</section>`:'';
+ open(group==='Work items'?`${project().identifier}-${id} · ${name(record)}`:name(record),`<p class="detail">${html(record.description||record.body||record.slug||record.role||'')}</p>${actions?`<div class="actions">${actions}</div>`:''}${issueContent}${linked}`);
+}
+function create(group){
+ const fragment=newFragments[group];
+ const index=contract[group].findIndex(op=>op.method==='post'&&(!fragment||op.path.endsWith(fragment)));
+ operation(group,index,'');
+}
+function submit(form){
+ const {group,index,id}=form.dataset, spec=contract[group][Number(index)], path=spec.path;
+ const fields=new FormData(form), values={};
+ for(const field of form.elements){
+  if(!field.name||['password','current_password','new_password','token'].includes(field.name))continue;
+  const value=field.type==='checkbox'?field.checked:field.multiple?fields.getAll(field.name):fields.get(field.name);
+  if(value!==null)values[field.name]=value;
+ }
+ const list=data[group]??(data[group]=[]);
+ const record=list.find(row=>String(row.id??'0')===id);
+ const close=()=>{dialog.close();render();};
+ if(group==='Invitations'||(group==='Account'&&path!=='/auth/me')){
+  close();notify(group==='Invitations'?'Invitation flow previewed':'Account flow previewed');return;
+ }
+ if(path.endsWith('/leave')||path.endsWith('/transfer-ownership')){
+  close();notify('Workspace action previewed');return;
+ }
+ if(path.includes('/{issueId}/assignees')||path.includes('/{issueId}/labels')){
+  const key=path.includes('/assignees')?'assignee_ids':'label_ids';
+  const item=values.user_id||values.label_id;
+  if(record&&item){
+   const current=Array.isArray(record[key])?record[key]:String(record[key]||'').split(',').filter(Boolean);
+   record[key]=spec.method==='delete'?current.filter(entry=>entry!==item):[...new Set([...current,item])];
+  }
+  render();detail(group,id);notify('Work item updated');return;
+ }
+ if(['Cycles','Modules'].includes(group)&&path.includes('/issues')&&record){
+  record.issue_ids=spec.method==='delete'?(record.issue_ids??[]).filter(entry=>entry!==values.related_issue_id):[...new Set([...(record.issue_ids??[]),...(values.issue_ids??[])])];
+  render();detail(group,id);notify('Work items updated');return;
+ }
+ if(spec.method==='patch'&&record){
+  const oldName=record.name;
+  Object.assign(record,values);
+  if(group==='States')items('Work items').filter(item=>item.state_id===oldName).forEach(item=>item.state_id=record.name);
+ }
+ if(spec.method==='delete'&&record){
+  if(group==='States'){
+   const fallback=values.transfer_to_state_id||items('States').find(state=>state.id!==record.id)?.name;
+   if(fallback)items('Work items').filter(item=>item.state_id===record.name).forEach(item=>item.state_id=fallback);
+  }
+  data[group]=list.filter(row=>row!==record);
+  if(group==='Projects'&&selectedProject===id)selectedProject=data.Projects[0]?.id;
+ }
+ if(spec.method==='post'){
+  const row={id:String(nextId++),...values};
+  if(group==='Work items'){row.state_id||=items('States')[0]?.name||'Todo';row.priority=title(row.priority);}
+  if(['Work items','States','Labels','Cycles','Modules','Project members'].includes(group))row.project=selectedProject;
+  if(issueTabs.includes(group))row.issue=issue?.id;
+  if(group==='Workspace members'&&!record)row.name=values.email||values.user_id;
+  list.push(row);
+  if(group==='Projects')selectedProject=row.id;
+ }
+ if(issueTabs.includes(group)&&issue){render();detail('Work items',issue.id,group);}
+ else close();
+ notify(spec.method==='delete'?'Removed from preview':'Saved in preview');
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('button');if(!button)return;
+ const d=button.dataset;
+ if(button.id==='menu'){const open=rail.classList.toggle('open');button.setAttribute('aria-expanded',String(open));}
+ if('close' in d)dialog.close();
+ if(d.page)go(d.page);
+ if(d.project){selectedProject=d.project;go('Work items');}
+ if('switch' in d){view=view==='Board'?'List':'Board';render();document.querySelector('[data-switch]').focus();}
+ if(d.create)create(d.create);
+ if(d.issue)detail('Work items',d.issue);
+ if(d.record)detail(...d.record.split('|'));
+ if(d.issueTab&&issue)detail('Work items',issue.id,d.issueTab);
+ if(d.op)operation(...d.op.split('|'));
+ if(d.read||'readAll' in d){
+  data.Notifications.forEach(row=>{if(!d.read||row.id===d.read)row.unread=false;});render();
+ }
+});
+document.addEventListener('input',event=>{if(event.target.id==='search'){search=event.target.value;renderIssues();}});
+document.addEventListener('change',event=>{if(event.target.id==='priority'){priority=event.target.value;renderIssues();}});
+document.addEventListener('submit',event=>{if(event.target.id==='operation'){event.preventDefault();submit(event.target);}});
+function fromHash(){const path=decodeURIComponent(location.hash.slice(1));if([...projectPages,'Workspace settings','Projects','Workspace members','Notifications','Account','Invitations'].includes(path))page=path;render();}
+window.addEventListener('hashchange',fromHash);
+fromHash();
+</script>
+</body>
+</html>
