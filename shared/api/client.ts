@@ -1,15 +1,15 @@
-export async function apiRequest(path: string, options?: RequestInit) {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+import axios from "axios";
 
-  if (!baseUrl) {
-    throw new Error("Set NEXT_PUBLIC_API_URL to the backend URL.");
+export const api = axios.create({
+  baseURL: "http://192.168.123.34:3000/api/v1",
+});
+
+api.interceptors.request.use((config) => {
+  const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(new URL(path, baseUrl), options);
-
-  if (!response.ok) {
-    throw new Error(`API request failed with status ${response.status}.`);
-  }
-
-  return response;
-}
+  return config;
+});

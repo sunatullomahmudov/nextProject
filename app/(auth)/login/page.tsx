@@ -1,7 +1,10 @@
-export default function LoginPage() {
+import Login from '@/features/auth/Login'
+import React from 'react'
+
+const page = () => {
   return (
-    <section>
-      <h1 className="text-2xl font-semibold">Login</h1>
-    </section>
-  );
+    <div><Login /></div>
+  )
 }
+
+export default page
