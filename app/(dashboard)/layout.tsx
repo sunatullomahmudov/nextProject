@@ -3,49 +3,23 @@
 import AuthGuard from "@/features/auth/AuthGuard";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
-import { ChevronsUpDown, UserRound, LogOut } from "lucide-react";
+import { ChevronsUpDown, Settings, LogOut } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { getMe, logout } from "@/features/auth/auth";
-import { clearTokens, getRefreshToken, getAccessToken } from "@/features/auth/session";
-
-interface User {
-  id: string;
-  display_name: string;
-  email: string;
-  avatar_url: string | null;
-}
+import { useGetMe, useLogout } from "@/features/auth/hooks";
+import { getAccessToken } from "@/features/auth/session";
+import SettingsDialog from "@/features/profile/SettingDialog";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
-  const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [hasSession, setHasSession] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
-    if (getAccessToken()) {
-      getMe()
-        .then((data) => setUser(data))
-        .catch((error) => console.log(error));
-    }
+    setHasSession(Boolean(getAccessToken()));
   }, []);
 
-  const handleLogout = async () => {
-    setIsLoading(true);
-
-    try {
-      const refreshToken = getRefreshToken();
-
-      if (refreshToken) {
-        await logout({ refresh_token: refreshToken });
-      }
-    } catch (error) {
-      console.log(error);
-    } finally {
-      clearTokens();
-      router.replace("/login");
-    }
-  };
+  const { data: user, isLoading, isError } = useGetMe(hasSession);
+  const logoutMutation = useLogout();
 
   return (
     <AuthGuard>
@@ -53,7 +27,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <aside className="flex flex-col border-b border-current/15 p-4 sm:w-52 sm:shrink-0 sm:border-r sm:border-b-0">
           <nav aria-label="Dashboard" className="flex gap-4 sm:flex-col">
             <Link href="/workspaces">Workspaces</Link>
-            <Link href="/profile">Profile</Link>
           </nav>
 
           <div className="mt-auto border-t border-current/15 pt-4">
@@ -66,7 +39,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
                 <span className="flex flex-1 flex-col overflow-hidden">
                   <span className="truncate text-sm font-semibold">{user?.display_name || "User"}</span>
-                  <span className="truncate text-xs text-stone-500">{user?.email || "Loading..."}</span>
+                  <span className="truncate text-xs text-stone-500">{isLoading ? "Loading..." : isError ? "Failed to load" : user?.email || ""}</span>
                 </span>
 
                 <ChevronsUpDown size={16} className="shrink-0 text-stone-500" />
@@ -77,11 +50,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                   <DropdownMenuLabel>My account</DropdownMenuLabel>
                   <DropdownMenuSeparator />
 
-                  <DropdownMenuItem render={<Link href="/profile" />} className="cursor-pointer"><UserRound size={16} /> Profile</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setSettingsOpen(true)} className="cursor-pointer"><Settings size={16} /> Settings</DropdownMenuItem>
 
                   <DropdownMenuSeparator />
 
-                  <DropdownMenuItem onClick={handleLogout} disabled={isLoading} className="cursor-pointer text-red-600"><LogOut size={16} /> {isLoading ? "Logging out..." : "Logout"}</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => logoutMutation.mutate()} disabled={logoutMutation.isPending} className="cursor-pointer text-red-600"><LogOut size={16} /> {logoutMutation.isPending ? "Logging out..." : "Logout"}</DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -93,6 +66,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <main className="flex-1 overflow-y-auto p-6">{children}</main>
         </div>
       </div>
+
+      <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
     </AuthGuard>
   );
 }

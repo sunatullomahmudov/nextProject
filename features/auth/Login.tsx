@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { login } from "./auth";
-import { saveTokens } from "./session";
+import { useLogin } from "./hooks";
 
 interface LoginForm {
   email: string;
@@ -12,21 +10,17 @@ interface LoginForm {
 }
 
 export default function Login() {
-  const router = useRouter();
+  const loginMutation = useLogin();
 
-  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<LoginForm>();
+  const { register, handleSubmit, setError, formState: { errors } } = useForm<LoginForm>();
 
-  const onSubmit = async (data: LoginForm) => {
-    try {
-      const res = await login(data);
-
-      saveTokens(res.access_token, res.refresh_token);
-
-      router.replace("/profile");
-    } catch (error) {
-      console.error(error);
-      setError("root", { message: "Login failed" });
-    }
+  const onSubmit = (data: LoginForm) => {
+    loginMutation.mutate(data, {
+      onError: (error) => {
+        console.error(error);
+        setError("root", { message: "Login failed" });
+      },
+    });
   };
 
   return (
@@ -52,7 +46,7 @@ export default function Login() {
 
           {errors.root && <p className="text-sm text-red-500">{errors.root.message}</p>}
 
-          <button disabled={isSubmitting} type="submit" className="w-full cursor-pointer rounded-lg bg-orange-600 py-3 text-sm font-medium text-white disabled:opacity-50">{isSubmitting ? "Signing in..." : "Sign in"}</button>
+          <button disabled={loginMutation.isPending} type="submit" className="w-full cursor-pointer rounded-lg bg-orange-600 py-3 text-sm font-medium text-white disabled:opacity-50">{loginMutation.isPending ? "Signing in..." : "Sign in"}</button>
         </form>
 
         <p className="mt-6 text-center text-sm text-stone-500">Don&apos;t have an account? <Link href="/register" className="font-medium text-orange-600">Create account</Link></p>

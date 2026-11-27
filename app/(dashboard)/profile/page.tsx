@@ -1,7 +1,5 @@
+import Profile from "@/features/profile/Profile";
+
 export default function ProfilePage() {
-  return (
-    <section>
-      <h1 className="text-2xl font-semibold">Profile</h1>
-    </section>
-  );
+  return <Profile />;
 }
