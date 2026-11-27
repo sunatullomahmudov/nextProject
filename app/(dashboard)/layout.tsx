@@ -2,8 +2,9 @@
 
 import AuthGuard from "@/features/auth/AuthGuard";
 import Link from "next/link";
+import { useParams, usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { ChevronsUpDown, Settings, LogOut } from "lucide-react";
+import { Bell, ChevronsUpDown, Settings, LogOut } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useGetMe, useLogout } from "@/features/auth/hooks";
@@ -19,6 +20,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
 function DashboardContent({ children }: { children: ReactNode }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const { workspaceSlug } = useParams<{ workspaceSlug?: string }>();
+  const pathname = usePathname();
+  const notificationsPath = workspaceSlug && `/workspaces/${encodeURIComponent(workspaceSlug)}/notifications`;
   const { data: user, isLoading, isError } = useGetMe();
   const logoutMutation = useLogout();
 
@@ -28,6 +32,16 @@ function DashboardContent({ children }: { children: ReactNode }) {
         <aside className="flex flex-col border-b border-current/15 p-4 sm:w-52 sm:shrink-0 sm:border-r sm:border-b-0">
           <nav aria-label="Dashboard" className="flex gap-4 sm:flex-col">
             <Link href="/workspaces">Workspaces</Link>
+            {notificationsPath && (
+              <Link
+                href={notificationsPath}
+                aria-current={pathname === notificationsPath ? "page" : undefined}
+                className="flex items-center gap-2 hover:underline aria-[current=page]:font-semibold sm:text-sm"
+              >
+                <Bell size={16} aria-hidden="true" />
+                Notifications
+              </Link>
+            )}
           </nav>
 
           <div className="mt-auto border-t border-current/15 pt-4">

@@ -1,7 +1,9 @@
-export default function NotificationsPage() {
-  return (
-    <section>
-      <h1 className="text-2xl font-semibold">Notifications</h1>
-    </section>
-  );
+import NotificationList from "@/features/notifications/NotificationList";
+
+export default async function NotificationsPage({
+  params,
+}: PageProps<"/workspaces/[workspaceSlug]/notifications">) {
+  const { workspaceSlug } = await params;
+
+  return <NotificationList key={workspaceSlug} slug={workspaceSlug} />;
 }
