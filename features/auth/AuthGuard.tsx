@@ -1,24 +1,25 @@
 "use client";
 
-import { useEffect, useState, ReactNode } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { getAccessToken } from "./session";
 
+function subscribeToSession(callback: () => void) {
+    window.addEventListener("storage", callback);
+    return () => window.removeEventListener("storage", callback);
+}
+
 export default function AuthGuard({ children }: { children: ReactNode }) {
     const router = useRouter();
-    const [isAuth, setIsAuth] = useState(false);
+    const token = useSyncExternalStore(subscribeToSession, getAccessToken, () => undefined);
 
     useEffect(() => {
-        const token = getAccessToken();
-
-        if (!token) {
+        if (token !== undefined && !token) {
             router.replace("/login");
-        } else {
-            setIsAuth(true);
         }
-    }, [router]);
+    }, [router, token]);
 
-    if (!isAuth) {
+    if (!token) {
         return null;
     }
 

@@ -1,3 +1,4 @@
+@layer theme, base, mui, components, utilities;
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -7,7 +8,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -126,5 +127,72 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+@layer components {
+  .work-page {
+    @apply mx-auto max-w-6xl;
+  }
+
+  .page-header {
+    @apply mb-5 flex flex-wrap items-center justify-between gap-3;
+  }
+
+  .page-title {
+    @apply text-2xl font-semibold tracking-tight;
+  }
+
+  .workspaces-grid,
+  .projects-grid {
+    @apply grid gap-3 sm:grid-cols-2 xl:grid-cols-3;
+  }
+
+  .workspace-card,
+  .project-card {
+    @apply rounded-lg border border-border bg-card p-4 text-card-foreground hover:border-orange-600 focus-visible:outline-2 focus-visible:outline-orange-600;
+  }
+
+  .workspace-card {
+    @apply flex items-center gap-3;
+  }
+
+  .item-icon {
+    @apply grid size-9 shrink-0 place-items-center rounded-md bg-orange-50 font-semibold text-orange-800;
+  }
+
+  .page-message {
+    @apply rounded-lg border border-dashed border-border px-5 py-7 text-sm text-muted-foreground;
+  }
+
+  .form-box {
+    @apply flex flex-col gap-4 py-2;
+  }
+
+  .form-actions {
+    @apply flex flex-wrap justify-end gap-2;
+  }
+
+  .work-dialog .MuiDialog-paper {
+    @apply rounded-lg bg-card text-card-foreground;
+  }
+
+  .work-dialog .MuiDialogTitle-root,
+  .work-dialog .MuiFormLabel-root,
+  .work-dialog .MuiInputBase-root,
+  .work-dialog .MuiButton-root {
+    @apply font-sans;
+  }
+
+  .work-dialog .MuiFormLabel-root.Mui-focused:not(.Mui-error) {
+    @apply text-[#b02a04];
+  }
+
+  .work-dialog .MuiOutlinedInput-root.Mui-focused:not(.Mui-error) .MuiOutlinedInput-notchedOutline {
+    @apply border-[#d63a0c];
+  }
+
+  .create-button {
+    @apply rounded-md bg-[#d63a0c] px-3 font-semibold text-white normal-case shadow-none hover:bg-[#b02a04] hover:shadow-none;
   }
 }

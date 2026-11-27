@@ -2,27 +2,28 @@
 
 import AuthGuard from "@/features/auth/AuthGuard";
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ChevronsUpDown, Settings, LogOut } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useGetMe, useLogout } from "@/features/auth/hooks";
-import { getAccessToken } from "@/features/auth/session";
 import SettingsDialog from "@/features/profile/SettingDialog";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
-  const [hasSession, setHasSession] = useState(false);
+  return (
+    <AuthGuard>
+      <DashboardContent>{children}</DashboardContent>
+    </AuthGuard>
+  );
+}
+
+function DashboardContent({ children }: { children: ReactNode }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
-
-  useEffect(() => {
-    setHasSession(Boolean(getAccessToken()));
-  }, []);
-
-  const { data: user, isLoading, isError } = useGetMe(hasSession);
+  const { data: user, isLoading, isError } = useGetMe();
   const logoutMutation = useLogout();
 
   return (
-    <AuthGuard>
+    <>
       <div className="flex h-dvh flex-col sm:flex-row">
         <aside className="flex flex-col border-b border-current/15 p-4 sm:w-52 sm:shrink-0 sm:border-r sm:border-b-0">
           <nav aria-label="Dashboard" className="flex gap-4 sm:flex-col">
@@ -68,6 +69,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       </div>
 
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
-    </AuthGuard>
+    </>
   );
 }

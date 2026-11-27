@@ -1,7 +1,5 @@
+import WorkspaceList from "@/features/workspaces/WorkspaceList";
+
 export default function WorkspacesPage() {
-  return (
-    <section>
-      <h1 className="text-2xl font-semibold">Workspaces</h1>
-    </section>
-  );
+  return <WorkspaceList />;
 }
