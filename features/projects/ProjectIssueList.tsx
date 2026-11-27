@@ -5,18 +5,20 @@ import { Alert, Avatar, IconButton } from "@mui/material";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { getProjectStates } from "@/features/states/api";
+import { api } from "@/shared/api/client";
 import { getRequestError } from "@/shared/api/workspaceApi";
-import { removeCycleIssue, type CycleIssue } from "./api";
+import type { ProjectIssue } from "./useProjectIssues";
 
-interface CycleIssueListProps {
+interface ProjectIssueListProps {
   path: string;
-  cycleId: string;
+  group: "cycle" | "module";
+  groupId: string;
   identifier: string;
-  issues: CycleIssue[];
+  issues: ProjectIssue[];
   canEdit: boolean;
 }
 
-export default function CycleIssueList({ path, cycleId, identifier, issues, canEdit }: CycleIssueListProps) {
+export default function ProjectIssueList({ path, group, groupId, identifier, issues, canEdit }: ProjectIssueListProps) {
   const queryClient = useQueryClient();
   const { data: states = [] } = useQuery({
     queryKey: ["project-states", path],
@@ -26,24 +28,28 @@ export default function CycleIssueList({ path, cycleId, identifier, issues, canE
     refetchOnWindowFocus: false,
   });
   const remove = useMutation({
-    mutationFn: (issueId: string) => removeCycleIssue(path, cycleId, issueId),
+    mutationFn: async (issueId: string) => {
+      await api.delete(`${path}/${group}s/${encodeURIComponent(groupId)}/issues/${encodeURIComponent(issueId)}`);
+    },
     onSuccess: async () => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["cycle", path, cycleId] }),
-        queryClient.invalidateQueries({ queryKey: ["cycle-issues", path, cycleId] }),
+        queryClient.invalidateQueries({ queryKey: [group, path, groupId] }),
+        queryClient.invalidateQueries({ queryKey: [`${group}-issues`, path, groupId] }),
       ]);
     },
   });
 
-  function handleRemove(issue: CycleIssue) {
-    if (window.confirm(`Remove "${issue.title}" from this cycle?`)) remove.mutate(issue.id);
+  function handleRemove(issue: ProjectIssue) {
+    if (window.confirm(`Remove "${issue.title}" from this ${group}?`)) {
+      remove.mutate(issue.id);
+    }
   }
 
   return (
     <section className="rounded-lg border border-border bg-card p-4">
       <h2 className="mb-2 font-semibold">Issues</h2>
       {remove.error && <Alert severity="error" className="mb-2">{getRequestError(remove.error)}</Alert>}
-      {issues.length === 0 && <p className="page-message">No issues in this cycle.</p>}
+      {issues.length === 0 && <p className="page-message">No issues in this {group}.</p>}
       {issues.length > 0 && (
         <ul className="divide-y divide-border">
           {issues.map((issue) => {

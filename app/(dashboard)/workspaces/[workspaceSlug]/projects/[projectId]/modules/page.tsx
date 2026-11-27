@@ -1,7 +1,9 @@
-export default function ModulesPage() {
-  return (
-    <section>
-      <h1 className="text-2xl font-semibold">Modules</h1>
-    </section>
-  );
+import ModuleList from "@/features/modules/ModuleList";
+
+export default async function ModulesPage({
+  params,
+}: PageProps<"/workspaces/[workspaceSlug]/projects/[projectId]/modules">) {
+  const { workspaceSlug, projectId } = await params;
+
+  return <ModuleList key={`${workspaceSlug}/${projectId}`} slug={workspaceSlug} projectId={projectId} />;
 }

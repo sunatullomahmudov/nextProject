@@ -5,20 +5,17 @@ import Link from "next/link";
 import { Alert, Button } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
+import { api } from "@/shared/api/client";
 import { getRequestError } from "@/shared/api/workspaceApi";
-import { getCycle, getCycles, type Cycle } from "./api";
-import CycleProgressBar from "./CycleProgressBar";
+import ProgressBar from "@/features/projects/ProgressBar";
+import formatProjectDates from "@/features/projects/formatProjectDates";
+import useProjectPermission from "@/features/projects/useProjectPermission";
+import { useCycle } from "./hooks";
+import type { Cycle } from "./types";
 import EditCycle from "./EditCycle";
-import formatCycleDates from "./formatCycleDates";
-import useCyclePermission from "./useCyclePermission";
 
 function CycleRow({ path, cycle }: { path: string; cycle: Cycle }) {
-  const { data, isPending } = useQuery({
-    queryKey: ["cycle", path, cycle.id],
-    queryFn: ({ signal }) => getCycle(path, cycle.project_id, cycle.id, signal),
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  const { data, isPending } = useCycle(path, cycle.project_id, cycle.id);
   const progress = data?.progress;
 
   return (
@@ -28,10 +25,10 @@ function CycleRow({ path, cycle }: { path: string; cycle: Cycle }) {
     >
       <span className="break-words font-semibold">{cycle.name}</span>
       <span className="justify-self-start rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">{cycle.status}</span>
-      <span className="col-span-2 text-xs text-muted-foreground sm:col-span-1">{formatCycleDates(cycle.start_date, cycle.end_date)}</span>
+      <span className="col-span-2 text-xs text-muted-foreground sm:col-span-1">{formatProjectDates(cycle.start_date, cycle.end_date)}</span>
       {progress ? (
         <>
-          <CycleProgressBar progress={progress} />
+          <ProgressBar progress={progress} />
           <span className="text-right text-sm font-semibold">{progress.completion_percentage}%</span>
         </>
       ) : (
@@ -43,11 +40,14 @@ function CycleRow({ path, cycle }: { path: string; cycle: Cycle }) {
 
 export default function CycleList({ slug, projectId }: { slug: string; projectId: string }) {
   const path = `/workspaces/${encodeURIComponent(slug)}/projects/${encodeURIComponent(projectId)}`;
-  const canEdit = useCyclePermission(slug);
+  const canEdit = useProjectPermission(slug);
   const [openCreate, setOpenCreate] = useState(false);
   const { data: cycles = [], isPending, error, refetch } = useQuery({
     queryKey: ["cycles", path],
-    queryFn: ({ signal }) => getCycles(path, signal),
+    queryFn: async ({ signal }) => {
+      const res = await api.get<Cycle[]>(`${path}/cycles/`, { signal });
+      return res.data;
+    },
     retry: false,
     refetchOnWindowFocus: false,
   });

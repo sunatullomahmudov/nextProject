@@ -1,6 +1,14 @@
-import type { CycleProgress } from "./api";
+export interface ProjectProgress {
+  total: number;
+  backlog: number;
+  unstarted: number;
+  started: number;
+  completed: number;
+  cancelled: number;
+  completion_percentage: number;
+}
 
-export default function CycleProgressBar({ progress }: { progress: CycleProgress }) {
+export default function ProgressBar({ progress }: { progress: ProjectProgress }) {
   const groups = [
     { name: "Backlog", count: progress.backlog, className: "bg-slate-400" },
     { name: "Unstarted", count: progress.unstarted, className: "bg-amber-500" },

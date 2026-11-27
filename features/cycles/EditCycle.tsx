@@ -3,19 +3,15 @@
 import { Alert, Button, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
+import { api } from "@/shared/api/client";
 import { getRequestError } from "@/shared/api/workspaceApi";
-import { addCycle, updateCycle, type Cycle, type CycleForm, type CycleValues } from "./api";
+import { toProjectDate } from "@/features/projects/formatProjectDates";
+import type { Cycle, CycleForm, CycleValues } from "./types";
 
 interface EditCycleProps {
   path: string;
   cycle?: Cycle;
   onClose: () => void;
-}
-
-function cycleDate(value: string, previous: string | null | undefined, time: string) {
-  if (!value) return null;
-  if (previous && value === previous.slice(0, 10)) return previous;
-  return `${value}T${time}Z`;
 }
 
 export default function EditCycle({ path, cycle, onClose }: EditCycleProps) {
@@ -26,7 +22,13 @@ export default function EditCycle({ path, cycle, onClose }: EditCycleProps) {
     defaultValues: { name: cycle?.name ?? "", description: cycle?.description ?? "", start_date: startDate, end_date: endDate },
   });
   const save = useMutation({
-    mutationFn: (values: CycleValues) => cycle ? updateCycle(path, cycle.id, values) : addCycle(path, values),
+    mutationFn: async (values: CycleValues) => {
+      if (cycle) {
+        await api.patch(`${path}/cycles/${encodeURIComponent(cycle.id)}`, values);
+      } else {
+        await api.post(`${path}/cycles/`, values);
+      }
+    },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["cycles", path] });
       if (cycle) await queryClient.invalidateQueries({ queryKey: ["cycle", path, cycle.id] });
@@ -53,8 +55,8 @@ export default function EditCycle({ path, cycle, onClose }: EditCycleProps) {
     save.mutate({
       name: values.name,
       description: values.description,
-      start_date: cycleDate(values.start_date, cycle?.start_date, "00:00:00.000"),
-      end_date: cycleDate(values.end_date, cycle?.end_date, "23:59:59.999"),
+      start_date: toProjectDate(values.start_date, cycle?.start_date, "00:00:00.000"),
+      end_date: toProjectDate(values.end_date, cycle?.end_date, "23:59:59.999"),
     });
   }
 

@@ -6,14 +6,16 @@ import { useRouter } from "next/navigation";
 import { Alert, Button } from "@mui/material";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getProject } from "@/features/projects/settingsApi";
+import { api } from "@/shared/api/client";
 import { getRequestError } from "@/shared/api/workspaceApi";
-import { deleteCycle, getCycle, getProjectIssues } from "./api";
-import AddCycleIssues from "./AddCycleIssues";
-import CycleIssueList from "./CycleIssueList";
-import CycleProgressBar from "./CycleProgressBar";
+import AddProjectIssues from "@/features/projects/AddProjectIssues";
+import ProjectIssueList from "@/features/projects/ProjectIssueList";
+import ProgressBar from "@/features/projects/ProgressBar";
+import formatProjectDates from "@/features/projects/formatProjectDates";
+import useProjectPermission from "@/features/projects/useProjectPermission";
+import useProjectIssues from "@/features/projects/useProjectIssues";
+import { useCycle } from "./hooks";
 import EditCycle from "./EditCycle";
-import formatCycleDates from "./formatCycleDates";
-import useCyclePermission from "./useCyclePermission";
 
 interface CycleDetailProps {
   slug: string;
@@ -25,22 +27,11 @@ export default function CycleDetail({ slug, projectId, cycleId }: CycleDetailPro
   const path = `/workspaces/${encodeURIComponent(slug)}/projects/${encodeURIComponent(projectId)}`;
   const router = useRouter();
   const queryClient = useQueryClient();
-  const canEdit = useCyclePermission(slug);
+  const canEdit = useProjectPermission(slug);
   const [openEdit, setOpenEdit] = useState(false);
   const [openAdd, setOpenAdd] = useState(false);
-  const { data: cycle, isPending, error, refetch } = useQuery({
-    queryKey: ["cycle", path, cycleId],
-    queryFn: ({ signal }) => getCycle(path, projectId, cycleId, signal),
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
-  const issues = useQuery({
-    queryKey: ["cycle-issues", path, cycleId],
-    queryFn: ({ signal }) => getProjectIssues(path, cycleId, signal),
-    enabled: !!cycle && !error,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  const { data: cycle, isPending, error, refetch } = useCycle(path, projectId, cycleId);
+  const issues = useProjectIssues(path, "cycle", cycleId, !!cycle && !error);
   const { data: project } = useQuery({
     queryKey: ["project", path],
     queryFn: ({ signal }) => getProject(path, signal),
@@ -49,7 +40,9 @@ export default function CycleDetail({ slug, projectId, cycleId }: CycleDetailPro
     refetchOnWindowFocus: false,
   });
   const remove = useMutation({
-    mutationFn: () => deleteCycle(path, cycleId),
+    mutationFn: async () => {
+      await api.delete(`${path}/cycles/${encodeURIComponent(cycleId)}`);
+    },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["cycles", path] });
       router.replace(`${path}/cycles`);
@@ -74,7 +67,7 @@ export default function CycleDetail({ slug, projectId, cycleId }: CycleDetailPro
                 <h1 className="page-title break-words">{cycle.name}</h1>
                 <span className="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">{cycle.status}</span>
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">{formatCycleDates(cycle.start_date, cycle.end_date)}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{formatProjectDates(cycle.start_date, cycle.end_date)}</p>
             </div>
             {canEdit && (
               <div className="flex flex-wrap items-center gap-2">
@@ -99,14 +92,14 @@ export default function CycleDetail({ slug, projectId, cycleId }: CycleDetailPro
               </div>
             ))}
           </dl>
-          <CycleProgressBar progress={cycle.progress} />
+          <ProgressBar progress={cycle.progress} />
           {issues.isPending && <p className="page-message" role="status">Loading issues…</p>}
           {issues.error && <Alert severity="error" action={<Button onClick={() => issues.refetch()}>Retry</Button>}>{getRequestError(issues.error)}</Alert>}
           {issues.data && !issues.error && (
-            <CycleIssueList path={path} cycleId={cycleId} identifier={identifier} issues={issues.data} canEdit={canEdit && !remove.isPending && !remove.isSuccess} />
+            <ProjectIssueList path={path} group="cycle" groupId={cycleId} identifier={identifier} issues={issues.data} canEdit={canEdit && !remove.isPending && !remove.isSuccess} />
           )}
           {canEdit && openEdit && <EditCycle path={path} cycle={cycle} onClose={() => setOpenEdit(false)} />}
-          {canEdit && openAdd && issues.data && <AddCycleIssues path={path} cycleId={cycleId} linkedIssues={issues.data} identifier={identifier} onClose={() => setOpenAdd(false)} />}
+          {canEdit && openAdd && issues.data && <AddProjectIssues path={path} group="cycle" groupId={cycleId} linkedIssues={issues.data} identifier={identifier} onClose={() => setOpenAdd(false)} />}
         </div>
       )}
     </section>

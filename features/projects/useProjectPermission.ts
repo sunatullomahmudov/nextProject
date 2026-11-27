@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useGetMe } from "@/features/auth/hooks";
 import { getMembers } from "@/features/members/api";
 
-export default function useCyclePermission(slug: string) {
+export default function useProjectPermission(slug: string) {
   const { data: user } = useGetMe();
   const { data: members = [], isError } = useQuery({
     queryKey: ["workspace-members", slug],
