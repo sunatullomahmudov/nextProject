@@ -12,10 +12,13 @@ interface RegisterForm {
     invite_token?: string;
 }
 
-export default function Register() {
+export default function Register({ inviteToken }: { inviteToken?: string }) {
     const registerMutation = useRegister();
+    const loginHref = inviteToken ? `/login?invite_token=${encodeURIComponent(inviteToken)}` : "/login";
 
-    const { register, handleSubmit, setError, formState: { errors } } = useForm<RegisterForm>();
+    const { register, handleSubmit, setError, formState: { errors } } = useForm<RegisterForm>({
+        defaultValues: { invite_token: inviteToken ?? "" },
+    });
 
     const onSubmit = (data: RegisterForm) => {
         registerMutation.mutate({
@@ -74,7 +77,7 @@ export default function Register() {
                     <button disabled={registerMutation.isPending} type="submit" className="w-full cursor-pointer rounded-lg bg-orange-600 py-3 text-sm font-medium text-white disabled:opacity-50">{registerMutation.isPending ? "Creating account..." : "Create account"}</button>
                 </form>
 
-                <p className="mt-6 text-center text-sm text-stone-500">Already have an account? <Link href="/login" className="font-medium text-orange-600">Sign in</Link></p>
+                <p className="mt-6 text-center text-sm text-stone-500">Already have an account? <Link href={loginHref} className="font-medium text-orange-600">Sign in</Link></p>
             </div>
         </div>
     );

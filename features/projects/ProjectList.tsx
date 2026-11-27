@@ -33,6 +33,9 @@ export default function ProjectList({ slug }: { slug: string }) {
         <Link href={`/workspaces/${encodeURIComponent(slug)}/members`} className="ml-auto hover:underline">
           Members
         </Link>
+        <Link href={`/workspaces/${encodeURIComponent(slug)}/settings`} className="hover:underline">
+          Settings
+        </Link>
       </nav>
 
       <div className="page-header">
