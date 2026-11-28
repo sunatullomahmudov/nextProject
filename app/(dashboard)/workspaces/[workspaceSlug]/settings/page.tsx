@@ -1,7 +1,9 @@
-export default function WorkspacesettingsPage() {
-  return (
-    <section>
-      <h1 className="text-2xl font-semibold">Workspace settings</h1>
-    </section>
-  );
+import WorkspaceSettings from "@/features/workspaces/WorkspaceSettings";
+
+export default async function WorkspaceSettingsPage({
+  params,
+}: PageProps<"/workspaces/[workspaceSlug]/settings">) {
+  const { workspaceSlug } = await params;
+
+  return <WorkspaceSettings key={workspaceSlug} slug={workspaceSlug} />;
 }

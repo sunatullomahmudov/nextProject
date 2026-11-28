@@ -17,7 +17,7 @@ interface RegisterRequest {
   invite_token?: string;
 }
 
-export const useLogin = () => {
+export const useLogin = (inviteToken?: string) => {
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -30,7 +30,7 @@ export const useLogin = () => {
       queryClient.clear();
       saveTokens(data.access_token, data.refresh_token);
       queryClient.setQueryData(["profile"], data.user);
-      router.replace("/profile");
+      router.replace(inviteToken ? `/invites/${encodeURIComponent(inviteToken)}` : "/profile");
     },
   });
 };
@@ -44,11 +44,11 @@ export const useRegister = () => {
       const res = await api.post("/auth/register", data);
       return res.data;
     },
-    onSuccess: (data) => {
+    onSuccess: (data, values) => {
       queryClient.clear();
       saveTokens(data.access_token, data.refresh_token);
       queryClient.setQueryData(["profile"], data.user);
-      router.replace("/profile");
+      router.replace(values.invite_token ? "/workspaces" : "/profile");
     },
   });
 };

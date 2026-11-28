@@ -9,8 +9,9 @@ interface LoginForm {
   password: string;
 }
 
-export default function Login() {
-  const loginMutation = useLogin();
+export default function Login({ inviteToken }: { inviteToken?: string }) {
+  const loginMutation = useLogin(inviteToken);
+  const registerHref = inviteToken ? `/register?invite_token=${encodeURIComponent(inviteToken)}` : "/register";
 
   const { register, handleSubmit, setError, formState: { errors } } = useForm<LoginForm>();
 
@@ -49,7 +50,7 @@ export default function Login() {
           <button disabled={loginMutation.isPending} type="submit" className="w-full cursor-pointer rounded-lg bg-orange-600 py-3 text-sm font-medium text-white disabled:opacity-50">{loginMutation.isPending ? "Signing in..." : "Sign in"}</button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-stone-500">Don&apos;t have an account? <Link href="/register" className="font-medium text-orange-600">Create account</Link></p>
+        <p className="mt-6 text-center text-sm text-stone-500">Don&apos;t have an account? <Link href={registerHref} className="font-medium text-orange-600">Create account</Link></p>
       </div>
     </div>
   );

@@ -1,10 +1,7 @@
-import Login from '@/features/auth/Login'
-import React from 'react'
+import Login from "@/features/auth/Login";
 
-const page = () => {
-  return (
-    <div><Login /></div>
-  )
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  const { invite_token } = await searchParams;
+
+  return <Login inviteToken={typeof invite_token === "string" ? invite_token : undefined} />;
 }
-
-export default page

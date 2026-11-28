@@ -1,7 +1,9 @@
-export default function WorkspacemembersPage() {
-  return (
-    <section>
-      <h1 className="text-2xl font-semibold">Workspace members</h1>
-    </section>
-  );
+import MemberList from "@/features/members/MemberList";
+
+export default async function WorkspaceMembersPage({
+  params,
+}: PageProps<"/workspaces/[workspaceSlug]/members">) {
+  const { workspaceSlug } = await params;
+
+  return <MemberList key={workspaceSlug} slug={workspaceSlug} />;
 }

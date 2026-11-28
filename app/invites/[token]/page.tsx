@@ -1,7 +1,7 @@
-export default function AcceptinvitationPage() {
-  return (
-    <section>
-      <h1 className="text-2xl font-semibold">Accept invitation</h1>
-    </section>
-  );
+import AcceptInvitation from "@/features/invitations/AcceptInvitation";
+
+export default async function AcceptInvitationPage({ params }: PageProps<"/invites/[token]">) {
+  const { token } = await params;
+
+  return <AcceptInvitation token={token} />;
 }

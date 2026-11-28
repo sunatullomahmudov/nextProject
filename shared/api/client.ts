@@ -4,8 +4,10 @@ import { getAccessToken, getRefreshToken, saveTokens, clearTokens } from "@/feat
 const baseURL = process.env.NEXT_PUBLIC_API_URL;
 
 export const api = axios.create({
-  baseURL: baseURL,
+  baseURL,
 });
+
+let refreshRequest: Promise<void> | undefined;
 
 const refreshAccessToken = async () => {
   const refreshToken = getRefreshToken();
@@ -63,7 +65,15 @@ api.interceptors.response.use(
     request._retry = true;
 
     try {
-      await refreshAccessToken();
+      const token = getAccessToken();
+
+      if (!token || request.headers?.Authorization === `Bearer ${token}`) {
+        refreshRequest ??= refreshAccessToken().finally(() => {
+          refreshRequest = undefined;
+        });
+        await refreshRequest;
+      }
+
       return api(request);
     } catch (error) {
       logoutUser();
