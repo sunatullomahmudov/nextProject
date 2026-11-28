@@ -61,9 +61,9 @@ function IssueCardLink({
             <span className="block font-mono text-xs text-muted-foreground">{identifier}{issue.sequence_id}</span>
             <span className="text-sm font-medium">{issue.title}</span>
             <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-                {status && <span className="rounded bg-muted px-1.5">{status}</span>}
+                {status && <span className="rounded bg-muted px-1.5">{status}   </span>}
                 {issue.priority && issue.priority !== "none" && (
-                    <span className="rounded bg-muted px-1.5 capitalize">{issue.priority}</span>
+                    <span className="rounded bg-muted px-1.5 capitalize">{issue.priority}asdasdasd</span>
                 )}
                 {issueLabels.map((label) => (
                     <span key={label.id} className="inline-flex items-center gap-1 rounded bg-muted px-1.5">

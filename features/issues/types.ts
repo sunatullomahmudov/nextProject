@@ -19,7 +19,6 @@ export interface Issue {
     assignees: IssueAssignee[];
     labels: IssueLabel[];
 }
-
 interface IssueUser {
     id: string;
     display_name: string;
