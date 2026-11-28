@@ -6,7 +6,7 @@
 
 ## Auth ва профил
 
-| Файл | Вазифа |
+    | Файл | Вазифа |
 | --- | --- |
 | [register/page.tsx](../app/%28auth%29/register/page.tsx) | **Регистратсия.** Формаро аз макети Auth соз. Ба `POST /auth/register` фирист. Агар корбар аз invitation ояд, `invite_token`-ро ҳам фирист. Папкаи корӣ · [auth](../features/auth). |
 | [login/page.tsx](../app/%28auth%29/login/page.tsx) | **Login, logout ва session.** Login бо `POST /auth/login`. Refresh ва logout бо `POST /auth/refresh` ва `POST /auth/logout`. Session бояд барои request-ҳои Dev 2 ҳам дастрас бошад. Папкаи корӣ · [auth](../features/auth). |

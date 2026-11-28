@@ -72,7 +72,6 @@ export const useLogout = () => {
   return useMutation({
     mutationFn: async () => {
       const refreshToken = getRefreshToken();
-
       if (refreshToken) {
         const res = await api.post("/auth/logout", {
           refresh_token: refreshToken,
