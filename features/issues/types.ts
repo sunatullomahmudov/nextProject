@@ -114,4 +114,3 @@ export interface IssueFilters {
     sort_by?: "created_at" | "updated_at" | "priority" | "due_date" | "sort_order";
     order?: "asc" | "desc";
 }
-

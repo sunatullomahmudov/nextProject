@@ -1,6 +1,5 @@
-const page = () => {
-  return (
-    <div>Vah</div>
-  )
+import { redirect } from "next/navigation";
+
+export default function HomePage() {
+  redirect("/login");
 }
-export default page

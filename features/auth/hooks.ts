@@ -30,7 +30,7 @@ export const useLogin = (inviteToken?: string) => {
       queryClient.clear();
       saveTokens(data.access_token, data.refresh_token);
       queryClient.setQueryData(["profile"], data.user);
-      router.replace(inviteToken ? `/invites/${encodeURIComponent(inviteToken)}` : "/profile");
+      router.replace(inviteToken ? `/invites/${encodeURIComponent(inviteToken)}` : "/workspaces");
     },
   });
 };
