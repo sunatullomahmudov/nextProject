@@ -15,7 +15,14 @@ interface Invitation {
 }
 
 export async function inviteMember(slug: string, values: InviteForm) {
-  await api.post(`/workspaces/${encodeURIComponent(slug)}/members/invite`, values);
+  const { data } = await api.post<{ token?: string }>(
+    `/workspaces/${encodeURIComponent(slug)}/members/invite`,
+    values,
+  );
+  if (typeof data?.token !== "string" || !data.token.trim()) {
+    throw new Error("The server did not return an invitation code.");
+  }
+  return data.token;
 }
 
 export async function getInvitation(token: string, signal?: AbortSignal) {
@@ -25,4 +32,10 @@ export async function getInvitation(token: string, signal?: AbortSignal) {
 
 export async function acceptInvitation(token: string) {
   await api.post(`/invites/${encodeURIComponent(token)}/accept`);
+}
+
+export async function acceptWorkspaceInvite(token: string) {
+  const invitation = await getInvitation(token);
+  await acceptInvitation(token);
+  return invitation.workspace.slug;
 }

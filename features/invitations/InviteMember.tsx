@@ -6,19 +6,24 @@ import { Controller, useForm } from "react-hook-form";
 import { memberRoles } from "@/features/members/api";
 import { getRequestError } from "@/shared/api/workspaceApi";
 import { inviteMember, type InviteForm } from "./api";
+import InviteResult, { type CreatedInvitation } from "./InviteResult";
 
 interface InviteMemberProps {
   slug: string;
   onClose: () => void;
-  onInvited: () => void;
+  onInvited: (invitation: CreatedInvitation) => void;
 }
 
 export default function InviteMember({ slug, onClose, onInvited }: InviteMemberProps) {
   const { control, register, handleSubmit, formState: { errors } } = useForm<InviteForm>({
     defaultValues: { email: "", role: "member" },
   });
-  const { mutate, isPending, error } = useMutation({
-    mutationFn: (values: InviteForm) => inviteMember(slug, values),
+  const { mutate, data: invitation, isPending, error } = useMutation({
+    mutationFn: async (values: InviteForm): Promise<CreatedInvitation> => {
+      const token = await inviteMember(slug, values);
+      const url = new URL(`/invites/${encodeURIComponent(token)}`, window.location.origin);
+      return { token, url: url.toString() };
+    },
     onSuccess: onInvited,
   });
   const { ref: emailRef, ...emailField } = register("email", {
@@ -26,6 +31,20 @@ export default function InviteMember({ slug, onClose, onInvited }: InviteMemberP
     pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Enter a valid email address" },
     setValueAs: (value: string) => value.trim(),
   });
+
+  if (invitation) {
+    return (
+      <Dialog open onClose={onClose} fullWidth maxWidth="sm" className="work-dialog" aria-labelledby="invite-result-title">
+        <DialogTitle id="invite-result-title">Invitation ready</DialogTitle>
+        <DialogContent>
+          <InviteResult {...invitation} />
+          <div className="mt-4 flex justify-end">
+            <Button type="button" onClick={onClose}>Done</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open onClose={isPending ? undefined : onClose} fullWidth maxWidth="xs" className="work-dialog" aria-labelledby="invite-member-title">

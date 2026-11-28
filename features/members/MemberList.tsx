@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MailPlus } from "lucide-react";
 import { useGetMe } from "@/features/auth/hooks";
 import InviteMember from "@/features/invitations/InviteMember";
+import InviteResult, { type CreatedInvitation } from "@/features/invitations/InviteResult";
 import { getRequestError } from "@/shared/api/workspaceApi";
 import { changeMemberRole, getMembers, removeMember, type MemberRole } from "./api";
 import MemberRow from "./MemberRow";
@@ -16,7 +17,7 @@ export default function MemberList({ slug }: { slug: string }) {
   const queryKey = ["workspace-members", slug];
   const { data: user } = useGetMe();
   const [openInvite, setOpenInvite] = useState(false);
-  const [invited, setInvited] = useState(false);
+  const [invite, setInvite] = useState<CreatedInvitation>();
   const { data: members = [], isPending, error, refetch } = useQuery({
     queryKey,
     queryFn: ({ signal }) => getMembers(slug, signal),
@@ -46,17 +47,18 @@ export default function MemberList({ slug }: { slug: string }) {
       <div className="page-header">
         <h1 className="page-title">Members</h1>
         {canManage && (
-          <Button variant="contained" className="create-button" startIcon={<MailPlus size={16} />} onClick={() => {
-            setInvited(false);
-            setOpenInvite(true);
-          }}>
+          <Button variant="contained" className="create-button" startIcon={<MailPlus size={16} />} onClick={() => setOpenInvite(true)}>
             Invite by email
           </Button>
         )}
       </div>
 
       <div className="space-y-3">
-        {invited && <Alert severity="success">Invitation created.</Alert>}
+        {canManage && invite && !openInvite && (
+          <div className="rounded-lg border bg-card p-4">
+            <InviteResult key={invite.token} {...invite} />
+          </div>
+        )}
         {actionError && <Alert severity="error">{getRequestError(actionError)}</Alert>}
         {isPending && <p className="page-message" role="status">Loading members…</p>}
         {error && (
@@ -89,11 +91,8 @@ export default function MemberList({ slug }: { slug: string }) {
         )}
       </div>
 
-      {openInvite && (
-        <InviteMember slug={slug} onClose={() => setOpenInvite(false)} onInvited={() => {
-          setOpenInvite(false);
-          setInvited(true);
-        }} />
+      {canManage && openInvite && (
+        <InviteMember slug={slug} onClose={() => setOpenInvite(false)} onInvited={setInvite} />
       )}
     </section>
   );

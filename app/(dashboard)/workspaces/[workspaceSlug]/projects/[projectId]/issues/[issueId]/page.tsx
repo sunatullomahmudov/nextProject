@@ -1,7 +1,16 @@
-export default function WorkitemdetailsPage() {
+import IssueDetail from "@/features/issues/IssueDetail";
+
+export default async function WorkitemdetailsPage({
+  params,
+}: PageProps<"/workspaces/[workspaceSlug]/projects/[projectId]/issues/[issueId]">) {
+  const { workspaceSlug, projectId, issueId } = await params;
+
   return (
-    <section>
-      <h1 className="text-2xl font-semibold">Work item details</h1>
-    </section>
+    <IssueDetail
+      key={`${workspaceSlug}/${projectId}/${issueId}`}
+      workspaceSlug={workspaceSlug}
+      projectId={projectId}
+      issueId={issueId}
+    />
   );
 }

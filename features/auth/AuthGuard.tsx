@@ -1,27 +1,22 @@
 "use client";
 
-import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { Fragment, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { getAccessToken } from "./session";
-
-function subscribeToSession(callback: () => void) {
-    window.addEventListener("storage", callback);
-    return () => window.removeEventListener("storage", callback);
-}
+import { getSessionId, subscribeToSession } from "./session";
 
 export default function AuthGuard({ children }: { children: ReactNode }) {
     const router = useRouter();
-    const token = useSyncExternalStore(subscribeToSession, getAccessToken, () => undefined);
+    const session = useSyncExternalStore(subscribeToSession, getSessionId, () => undefined);
 
     useEffect(() => {
-        if (token !== undefined && !token) {
+        if (session === null) {
             router.replace("/login");
         }
-    }, [router, token]);
+    }, [router, session]);
 
-    if (!token) {
+    if (!session) {
         return null;
     }
 
-    return <>{children}</>;
+    return <Fragment key={session}>{children}</Fragment>;
 }

@@ -3,8 +3,12 @@
 import { useState } from "react";
 import { Alert, Avatar, Button, Tab, Tabs } from "@mui/material";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
+import { useRouter } from "next/navigation";
+import OpenInvitation from "@/features/invitations/OpenInvitation";
+import { getIssue, issueEndpoint } from "@/features/issues/api";
 import { api } from "@/shared/api/client";
-import { getRequestError } from "@/shared/api/workspaceApi";
+import { getProjects, getRequestError } from "@/shared/api/workspaceApi";
 
 const messages = {
   issue_assigned: "assigned you an issue",
@@ -15,6 +19,7 @@ const messages = {
 interface Notification {
   id: string;
   type: keyof typeof messages;
+  issue_id: string | null;
   is_read: boolean;
   created_at: string;
   actor: {
@@ -41,13 +46,16 @@ function formatTime(date: string) {
 function NotificationRow({
   notification,
   disabled,
-  onRead,
+  opening,
+  onSelect,
 }: {
   notification: Notification;
   disabled: boolean;
-  onRead: (id: string) => void;
+  opening: boolean;
+  onSelect: (notification: Notification) => void;
 }) {
-  const { actor, created_at, id, is_read, type } = notification;
+  const { actor, created_at, is_read, type } = notification;
+  const opensIssue = type === "issue_assigned" && Boolean(notification.issue_id);
   const content = (
     <>
       <Avatar
@@ -75,17 +83,18 @@ function NotificationRow({
 
   return (
     <li>
-      {is_read ? (
+      {is_read && !opensIssue ? (
         <div className={row}>{content}</div>
       ) : (
         <button
           type="button"
-          onClick={() => onRead(id)}
+          onClick={() => onSelect(notification)}
           disabled={disabled}
+          aria-busy={opening || undefined}
           className={`${row} cursor-pointer hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-orange-600 disabled:cursor-wait`}
         >
           {content}
-          <span className="sr-only">Mark as read</span>
+          <span className="sr-only">{opensIssue ? "Open assigned issue" : "Mark as read"}</span>
         </button>
       )}
     </li>
@@ -93,6 +102,7 @@ function NotificationRow({
 }
 
 export default function NotificationList({ slug }: { slug: string }) {
+  const router = useRouter();
   const path = `/workspaces/${encodeURIComponent(slug)}/notifications`;
   const [tab, setTab] = useState<"all" | "unread">("all");
   const queryClient = useQueryClient();
@@ -112,6 +122,8 @@ export default function NotificationList({ slug }: { slug: string }) {
     initialPageParam: null as string | null,
     getNextPageParam: (page) => page.next_cursor,
     retry: false,
+    refetchInterval: 5_000,
+    refetchOnWindowFocus: true,
   });
 
   const markRead = useMutation({
@@ -126,6 +138,49 @@ export default function NotificationList({ slug }: { slug: string }) {
       await queryClient.invalidateQueries({ queryKey: ["notifications", slug] });
     },
   });
+
+  const openIssue = useMutation({
+    mutationFn: async (notification: Notification) => {
+      const issueId = notification.issue_id;
+      if (!issueId) throw new Error("This notification has no work item.");
+
+      const projects = await queryClient.fetchQuery({
+        queryKey: ["projects", slug],
+        queryFn: ({ signal }) => getProjects(slug, signal),
+        staleTime: 0,
+      });
+      let lookupError: unknown;
+      // Notifications include the issue ID. Check existing project-scoped issue endpoints for its project.
+      for (let start = 0; start < projects.length; start += 5) {
+        const batch = projects.slice(start, start + 5);
+        const results = await Promise.allSettled(batch.map((project) => getIssue(slug, project.id, issueId)));
+        for (const result of results) {
+          if (result.status === "fulfilled") {
+            const issue = result.value;
+            queryClient.setQueryData(["issue", slug, issue.project_id, issueId], issue);
+            return issueEndpoint(slug, issue.project_id, issueId);
+          }
+          const status = isAxiosError(result.reason) ? result.reason.response?.status : undefined;
+          if (status !== 404 && status !== 403) lookupError ??= result.reason;
+        }
+      }
+      if (lookupError) throw lookupError;
+      throw new Error("This work item is no longer available.");
+    },
+  });
+
+  function selectNotification(notification: Notification) {
+    if (notification.type === "issue_assigned" && notification.issue_id) {
+      openIssue.mutate(notification, {
+        onSuccess: (href) => {
+          if (!notification.is_read) markRead.mutate(notification.id);
+          router.push(href);
+        },
+      });
+    } else if (!notification.is_read) {
+      markRead.mutate(notification.id);
+    }
+  }
 
   const notifications = list.data?.pages.flatMap((page) => page.data) ?? [];
   const unreadCount = list.data?.pages[0].unread_count ?? 0;
@@ -144,6 +199,8 @@ export default function NotificationList({ slug }: { slug: string }) {
           Mark all as read
         </Button>
       </div>
+
+      <OpenInvitation />
 
       <Tabs
         value={tab}
@@ -167,6 +224,7 @@ export default function NotificationList({ slug }: { slug: string }) {
 
       <div id="notifications-panel" role="tabpanel" aria-labelledby={`notifications-${tab}-tab`} className="max-w-[860px] space-y-3">
         {markRead.error && <Alert severity="error">{getRequestError(markRead.error)}</Alert>}
+        {openIssue.error && <Alert severity="error">{getRequestError(openIssue.error)}</Alert>}
         {list.isPending && <p className="page-message" role="status">Loading notifications…</p>}
         {listError && (
           <Alert severity="error" action={<Button onClick={() => list.refetch()}>Retry</Button>}>
@@ -182,8 +240,9 @@ export default function NotificationList({ slug }: { slug: string }) {
               <NotificationRow
                 key={notification.id}
                 notification={notification}
-                disabled={markRead.isPending}
-                onRead={(id) => markRead.mutate(id)}
+                disabled={markRead.isPending || openIssue.isPending}
+                opening={openIssue.isPending && openIssue.variables?.id === notification.id}
+                onSelect={selectNotification}
               />
             ))}
           </ul>

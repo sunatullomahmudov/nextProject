@@ -8,7 +8,7 @@ import { ArrowRight, ChevronRight, Plus } from "lucide-react";
 import { getProjects, getRequestError, getWorkspaces } from "@/shared/api/workspaceApi";
 import AddProject from "./AddProject";
 
-export default function ProjectList({ slug }: { slug: string }) {
+export default function ProjectList({ slug, issueScope }: { slug: string; issueScope?: "all" | "mine" }) {
   const { data: projects = [], isPending, error, refetch } = useQuery({
     queryKey: ["projects", slug],
     queryFn: ({ signal }) => getProjects(slug, signal),
@@ -39,7 +39,14 @@ export default function ProjectList({ slug }: { slug: string }) {
       </nav>
 
       <div className="page-header">
-        <h1 className="page-title">Projects</h1>
+        <div>
+          <h1 className="page-title">Projects</h1>
+          {issueScope && (
+            <p className="mt-1 text-sm text-muted-foreground">
+              Select a project to view {issueScope === "mine" ? "your issues" : "its issues"}.
+            </p>
+          )}
+        </div>
         <Button onClick={() => setOpenAdd(true)} startIcon={<Plus size={16} />} variant="contained" className="create-button">
           New project
         </Button>
@@ -59,7 +66,7 @@ export default function ProjectList({ slug }: { slug: string }) {
         {projects.map((project) => (
           <Link
             key={project.id}
-            href={`/workspaces/${encodeURIComponent(slug)}/projects/${encodeURIComponent(project.id)}/issues`}
+            href={`/workspaces/${encodeURIComponent(slug)}/projects/${encodeURIComponent(project.id)}/issues${issueScope === "mine" ? "?scope=mine" : ""}`}
             className="project-card"
           >
             <div className="flex items-center justify-between gap-3">

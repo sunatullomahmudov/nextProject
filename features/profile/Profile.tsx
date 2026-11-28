@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { useGetMe } from "@/features/auth/hooks";
 import { useUpdateProfile } from "./hooks";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getRequestError } from "@/shared/api/workspaceApi";
 
 interface ProfileForm {
   display_name: string;
@@ -22,7 +23,10 @@ export default function Profile() {
   });
 
   const onSubmit = (data: ProfileForm) => {
-    updateMutation.mutate(data);
+    updateMutation.mutate({
+      display_name: data.display_name.trim(),
+      avatar_url: data.avatar_url.trim() || null,
+    });
   };
 
   if (isLoading) return <p>Loading...</p>;
@@ -66,7 +70,7 @@ export default function Profile() {
 
           {updateMutation.isSuccess && <p className="text-sm text-green-600">Profile updated successfully</p>}
 
-          {updateMutation.isError && <p className="text-sm text-red-500">Failed to update profile</p>}
+          {updateMutation.isError && <p role="alert" className="text-sm text-red-600">{getRequestError(updateMutation.error)}</p>}
 
           <button disabled={updateMutation.isPending} type="submit" className="cursor-pointer rounded-lg bg-orange-600 px-5 py-3 text-sm font-medium text-white disabled:opacity-50">{updateMutation.isPending ? "Saving..." : "Save changes"}</button>
         </form>

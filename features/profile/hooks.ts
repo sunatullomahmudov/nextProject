@@ -1,11 +1,12 @@
 "use client";
 
-import { api } from "@/shared/api/client";
+import { getSessionId } from "@/features/auth/session";
+import { api, endSession } from "@/shared/api/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 interface UpdateProfileRequest {
   display_name?: string;
-  avatar_url?: string;
+  avatar_url?: string | null;
 }
 
 interface ChangePasswordRequest {
@@ -27,8 +28,10 @@ export const useUpdateProfile = () => {
 export const useChangePassword = () => {
   return useMutation({
     mutationFn: async (data: ChangePasswordRequest) => {
-      const res = await api.post("/auth/change-password", data);
-      return res.data;
+      const sessionId = getSessionId();
+      await api.post("/auth/change-password", data);
+      // A successful password change already revokes the user's refresh tokens.
+      if (sessionId) await endSession(sessionId).catch(() => {});
     },
   });
 };

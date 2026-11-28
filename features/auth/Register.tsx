@@ -2,83 +2,79 @@
 
 import Link from "next/link";
 import { useForm } from "react-hook-form";
+import { getRequestError } from "@/shared/api/workspaceApi";
+import AuthCard, { authInputClass, authSubmitClass } from "./AuthCard";
 import { useRegister } from "./hooks";
-import axios from "axios";
 
 interface RegisterForm {
-    display_name: string;
-    email: string;
-    password: string;
-    invite_token?: string;
+  display_name: string;
+  email: string;
+  password: string;
+  invite_token: string;
 }
 
 export default function Register({ inviteToken }: { inviteToken?: string }) {
-    const registerMutation = useRegister();
-    const loginHref = inviteToken ? `/login?invite_token=${encodeURIComponent(inviteToken)}` : "/login";
+  const registration = useRegister();
+  const loginHref = inviteToken ? `/login?invite_token=${encodeURIComponent(inviteToken)}` : "/login";
+  const { register, handleSubmit, formState: { errors } } = useForm<RegisterForm>({
+    defaultValues: { invite_token: inviteToken ?? "" },
+  });
 
-    const { register, handleSubmit, setError, formState: { errors } } = useForm<RegisterForm>({
-        defaultValues: { invite_token: inviteToken ?? "" },
-    });
+  function onSubmit(data: RegisterForm) {
+    registration.mutate({ ...data, invite_token: data.invite_token.trim() || undefined });
+  }
 
-    const onSubmit = (data: RegisterForm) => {
-        registerMutation.mutate({
-            email: data.email,
-            password: data.password,
-            display_name: data.display_name,
-            invite_token: data.invite_token?.trim() || undefined,
-        }, {
-            onError: (error) => {
-                if (axios.isAxiosError(error)) {
-                    setError("root", {
-                        message: error.response?.data?.error?.message || "Registration failed",
-                    });
-                } else {
-                    setError("root", {
-                        message: "Registration failed",
-                    });
-                }
-            },
-        });
-    };
-
-    return (
-        <div className="flex h-screen items-center justify-center bg-stone-100 px-4">
-            <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-600 text-xl font-semibold text-white">A</div>
-                <h1 className="mt-5 text-2xl font-semibold text-stone-900">Create account</h1>
-                <p className="mt-2 text-sm text-stone-500">Enter your details to get started.</p>
-
-                <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
-                    <div className="space-y-2">
-                        <label className="text-sm font-medium text-stone-700">Display name</label>
-                        <input {...register("display_name", { required: "Name is required" })} type="text" placeholder="John Doe" className="w-full rounded-lg border border-stone-300 px-4 py-3 text-sm text-stone-900 outline-none focus:border-orange-600" />
-                        {errors.display_name && <p className="text-sm text-red-500">{errors.display_name.message}</p>}
-                    </div>
-
-                    <div className="space-y-2">
-                        <label className="text-sm font-medium text-stone-700">Email</label>
-                        <input {...register("email", { required: "Email is required" })} type="email" placeholder="name@example.com" className="w-full rounded-lg border border-stone-300 px-4 py-3 text-sm text-stone-900 outline-none focus:border-orange-600" />
-                        {errors.email && <p className="text-sm text-red-500">{errors.email.message}</p>}
-                    </div>
-
-                    <div className="space-y-2">
-                        <label className="text-sm font-medium text-stone-700">Password</label>
-                        <input {...register("password", { required: "Password is required", minLength: { value: 8, message: "Minimum 8 characters" } })} type="password" placeholder="Enter your password" className="w-full rounded-lg border border-stone-300 px-4 py-3 text-sm text-stone-900 outline-none focus:border-orange-600" />
-                        {errors.password && <p className="text-sm text-red-500">{errors.password.message}</p>}
-                    </div>
-
-                    <div className="space-y-2">
-                        <label className="text-sm font-medium text-stone-700">Invite token (optional)</label>
-                        <input {...register("invite_token")} type="text" placeholder="Enter invite token" className="w-full rounded-lg border border-stone-300 px-4 py-3 text-sm text-stone-900 outline-none focus:border-orange-600" />
-                    </div>
-
-                    {errors.root && <p className="text-sm text-red-500">{errors.root.message}</p>}
-
-                    <button disabled={registerMutation.isPending} type="submit" className="w-full cursor-pointer rounded-lg bg-orange-600 py-3 text-sm font-medium text-white disabled:opacity-50">{registerMutation.isPending ? "Creating account..." : "Create account"}</button>
-                </form>
-
-                <p className="mt-6 text-center text-sm text-stone-500">Already have an account? <Link href={loginHref} className="font-medium text-orange-600">Sign in</Link></p>
-            </div>
+  return (
+    <AuthCard title="Create account">
+      <form onSubmit={handleSubmit(onSubmit)} aria-busy={registration.isPending} className="mt-6 space-y-4">
+        <div className="space-y-1.5">
+          <label htmlFor="register-name" className="text-sm font-medium">Display name</label>
+          <input
+            {...register("display_name", {
+              required: "Name is required",
+              maxLength: { value: 100, message: "Use 100 characters or fewer" },
+              setValueAs: (value: string) => value.trim(),
+            })}
+            id="register-name" type="text" autoComplete="nickname"
+            aria-invalid={!!errors.display_name} aria-describedby={errors.display_name ? "register-name-error" : undefined}
+            className={authInputClass}
+          />
+          {errors.display_name && <p id="register-name-error" className="text-sm text-destructive">{errors.display_name.message}</p>}
         </div>
-    );
+        <div className="space-y-1.5">
+          <label htmlFor="register-email" className="text-sm font-medium">Email</label>
+          <input
+            {...register("email", { required: "Email is required", setValueAs: (value: string) => value.trim() })}
+            id="register-email" type="email" autoComplete="username" placeholder="name@example.com"
+            aria-invalid={!!errors.email} aria-describedby={errors.email ? "register-email-error" : undefined}
+            className={authInputClass}
+          />
+          {errors.email && <p id="register-email-error" className="text-sm text-destructive">{errors.email.message}</p>}
+        </div>
+        <div className="space-y-1.5">
+          <label htmlFor="register-password" className="text-sm font-medium">Password</label>
+          <input
+            {...register("password", { required: "Password is required", minLength: { value: 8, message: "Use at least 8 characters" } })}
+            id="register-password" type="password" autoComplete="new-password"
+            aria-invalid={!!errors.password} aria-describedby="register-password-hint"
+            className={authInputClass}
+          />
+          <p id="register-password-hint" className={`text-sm ${errors.password ? "text-destructive" : "text-muted-foreground"}`}>
+            {errors.password?.message ?? "Use at least 8 characters"}
+          </p>
+        </div>
+        <div className="space-y-1.5">
+          <label htmlFor="invite-token" className="text-sm font-medium">Invite token <span className="font-normal text-muted-foreground">(optional)</span></label>
+          <input {...register("invite_token")} id="invite-token" type="text" autoComplete="off" className={authInputClass} />
+        </div>
+        {registration.error && <p role="alert" className="text-sm text-destructive">{getRequestError(registration.error)}</p>}
+        <button disabled={registration.isPending} type="submit" className={authSubmitClass}>
+          {registration.isPending ? "Creating account…" : "Create account"}
+        </button>
+      </form>
+      <p className="mt-5 text-center text-sm text-muted-foreground">
+        Already have an account? <Link href={loginHref} className="font-semibold text-orange-800 hover:underline dark:text-orange-300">Sign in</Link>
+      </p>
+    </AuthCard>
+  );
 }

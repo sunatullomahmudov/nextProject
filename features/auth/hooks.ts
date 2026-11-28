@@ -1,9 +1,9 @@
 "use client";
 
-import { api } from "@/shared/api/client";
+import { api, endSession } from "@/shared/api/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { saveTokens, clearTokens, getRefreshToken } from "./session";
+import { getSessionId, saveTokens } from "./session";
 
 interface LoginRequest {
   email: string;
@@ -56,8 +56,8 @@ export const useRegister = () => {
 export const useGetMe = (enabled = true) => {
   return useQuery({
     queryKey: ["profile"],
-    queryFn: async () => {
-      const res = await api.get("/auth/me");
+    queryFn: async ({ signal }) => {
+      const res = await api.get("/auth/me", { signal });
       return res.data;
     },
     enabled,
@@ -70,19 +70,11 @@ export const useLogout = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async () => {
-      const refreshToken = getRefreshToken();
-      if (refreshToken) {
-        const res = await api.post("/auth/logout", {
-          refresh_token: refreshToken,
-        });
-
-        return res.data;
-      }
-    },
+    mutationFn: () => endSession(),
     onSettled: async () => {
-      clearTokens();
+      if (getSessionId()) return;
       await queryClient.cancelQueries();
+      if (getSessionId()) return;
       queryClient.clear();
       router.replace("/login");
     },
